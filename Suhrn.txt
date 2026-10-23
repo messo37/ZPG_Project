@@ -1,0 +1,50 @@
+Súhrn – DRA0190
+
+1. Splnené – Vo vertex shaderi je uniform mat4 modelMatrix a každý vrchol sa násobí
+   gl_Position = modelMatrix * vec4(position, 1.0). Bod je v homogénnych súradniciach (w = 1),
+   preto sa posun, rotácia aj zmena veľkosti dajú zapísať jednou maticou 4x4.
+
+2. Splnené – Trieda DrawableObject obsahuje Model, ShaderProgram a Transformation.
+   Transformácia môže byť jedna (Translate, Rotate, Scale) alebo ich kombinácia
+   (TransformationComposite). Scéna 1 (kláves 1) ukazuje tri objekty s rôznymi kombináciami.
+
+3. Splnené – Statické transformácie (Translate, Rotate, Scale) vypočítajú maticu raz
+   v konštruktore. Dynamická DynamicRotate počíta uhol z času (uhol = rýchlosť * glfwGetTime()),
+   takže sa mení v každom snímku. V scéne 1 sú horné dva štvorce statické, dolný dynamický.
+
+4. Splnené – Scéna 2 (kláves 2), klávesom T sa prehodí poradie. Stredný trojuholník je bez
+   transformácie (na porovnanie).
+   a) M = T * R: trojuholník sa najprv otočí okolo svojho stredu a potom posunie doprava.
+   b) M = R * T: trojuholník sa najprv posunie doprava a potom otočí okolo počiatku,
+      preto skončí hore.
+   Dôvod: násobenie matíc nie je komutatívne (T * R != R * T). Rotácia sa vždy deje okolo
+   počiatku [0, 0, 0], takže záleží na tom, či je objekt v čase rotácie v počiatku,
+   alebo už posunutý.
+
+5. Splnené – Návrhový vzor Kompozit: Transformation (Component), Translate, Rotate,
+   DynamicRotate, Scale (Leaf), TransformationComposite (Composite). Composite vynásobí
+   matice svojich potomkov v poradí pridania a môže obsahovať ďalší Composite.
+   Test (CompositeTest) pri spustení vypíše do konzoly výsledky príkladu z prednášky 3:
+   bod A[1, 1] -> [0, 1] pre T * R a [-1, 2] pre R * T.
+
+6. Splnené – Scéna 3 (kláves 3). Stromy (tree.h) a kríky (bushes.h) majú náhodnú pozíciu,
+   otočenie okolo osi y a veľkosť. Všetky objekty zdieľajú jednu rotáciu okolo osi x,
+   ktorá nakloní celý les (skladanie transformácií).
+
+7. Splnené – Scéna 4 (kláves 4). Model loginu DRA0190 vytvorený v Blenderi (skript
+   vygenerovaný AI) sa otáča okolo osi y pomocou DynamicRotate. Normály sú zobrazené
+   ako farba (abs).
+
+8. Splnené – Scéna 5 (kláves 5). Každý model začína v počiatku (v strede Slnka).
+   Slnko: M = R_os * S – zmenší sa a otáča okolo vlastnej osi.
+   Zem:   M = [R_obeh * T] * R_os * S – zmenší sa, otočí okolo vlastnej osi (je ešte
+          v počiatku), posunie sa od Slnka a rotáciou okolo počiatku obieha Slnko.
+   Mesiac: M = [R_obeh * T] * R_mesiac * T_mesiac * R_os * S – rovnaký postup okolo
+          počiatku a potom sa zdieľanou transformáciou [R_obeh * T] (earthOrbit)
+          presunie tam, kde je Zem.
+   Časť [R_obeh * T] je jeden spoločný Composite pre Zem aj Mesiac, preto sa Mesiac
+   vždy pohybuje so Zemou a navyše obieha okolo nej.
+
+Poznámka: Časť kódu vznikla s pomocou AI.
+Model loginu bol vytvorený v Blenderi skriptom vygenerovaným AI. 
+Modely tree, bushes, plain, sun, earth a moon sú z cvičení (bez úprav).

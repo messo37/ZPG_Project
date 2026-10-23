@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ZPG_Project\ZPG_Project.vcxproj" Id="84b32aa2-bdbe-4fb8-9dee-e72f2d114438" />
+</Solution>
