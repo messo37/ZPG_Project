@@ -29,6 +29,7 @@
     <ClCompile Include="rendering\Shader.cpp" />
     <ClCompile Include="rendering\ShaderProgram.cpp" />
     <ClCompile Include="scenes\ForestScene.cpp" />
+    <ClCompile Include="scenes\LightingSpheresScene.cpp" />
     <ClCompile Include="scenes\LoginScene.cpp" />
     <ClCompile Include="scenes\Scene.cpp" />
     <ClCompile Include="scenes\SolarSystemScene.cpp" />
@@ -51,6 +52,7 @@
     <ClInclude Include="models\login.h" />
     <ClInclude Include="models\moon.h" />
     <ClInclude Include="models\plain.h" />
+    <ClInclude Include="models\spaceship.h" />
     <ClInclude Include="models\sphere.h" />
     <ClInclude Include="models\square.h" />
     <ClInclude Include="models\sun.h" />
@@ -65,6 +67,7 @@
     <ClInclude Include="rendering\Shader.h" />
     <ClInclude Include="rendering\ShaderProgram.h" />
     <ClInclude Include="scenes\ForestScene.h" />
+    <ClInclude Include="scenes\LightingSpheresScene.h" />
     <ClInclude Include="scenes\LoginScene.h" />
     <ClInclude Include="scenes\Scene.h" />
     <ClInclude Include="scenes\SolarSystemScene.h" />
@@ -85,6 +88,15 @@
     <None Include="shaders\basic\normal.frag" />
     <None Include="shaders\forest\forest.frag" />
     <None Include="shaders\forest\tree.vert" />
+    <None Include="shaders\lighting_spheres\blinn.frag" />
+    <None Include="shaders\lighting_spheres\constant.frag" />
+    <None Include="shaders\lighting_spheres\lambert.frag" />
+    <None Include="shaders\lighting_spheres\lighting.vert" />
+    <None Include="shaders\lighting_spheres\phong.frag" />
+    <None Include="shaders\solar_system\blinn.frag" />
+    <None Include="shaders\solar_system\constant.frag" />
+    <None Include="shaders\solar_system\phong.frag" />
+    <None Include="shaders\solar_system\solar.vert" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

@@ -16,5 +16,6 @@ public:
     DrawableObject(Model* model, ShaderProgram* shaderProgram, std::shared_ptr<Transformation> transformation);
 
     ShaderProgram* getShaderProgram();
+    void setShaderProgram(ShaderProgram* shaderProgram);
     void draw();
 };

@@ -21,12 +21,22 @@ private:
     ShaderProgram* treeShader;
     ShaderProgram* bushShader;
 
+    ShaderProgram* constantShader;
+    ShaderProgram* lambertShader;
+    ShaderProgram* phongShader;
+    ShaderProgram* blinnShader;
+
+    ShaderProgram* sunShader;
+    ShaderProgram* earthShader;
+    ShaderProgram* moonShader;
+
     Model* squareModel;
     Model* triangleModel;
     Model* plainModel;
     Model* treeModel;
     Model* bushesModel;
     Model* loginModel;
+    Model* sphereModel;
     Model* sunModel;
     Model* earthModel;
     Model* moonModel;

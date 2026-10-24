@@ -12,6 +12,11 @@ ShaderProgram* DrawableObject::getShaderProgram()
     return shaderProgram;
 }
 
+void DrawableObject::setShaderProgram(ShaderProgram* shaderProgram)
+{
+    this->shaderProgram = shaderProgram;
+}
+
 void DrawableObject::draw()
 {
     shaderProgram->use();

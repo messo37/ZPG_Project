@@ -7,6 +7,7 @@
 #include "../scenes/ForestScene.h"
 #include "../scenes/LoginScene.h"
 #include "../scenes/SolarSystemScene.h"
+#include "../scenes/LightingSpheresScene.h"
 
 #include "../models/square.h"
 #include "../models/triangle.h"
@@ -14,6 +15,7 @@
 #include "../models/tree.h"
 #include "../models/bushes.h"
 #include "../models/login.h"
+#include "../models/sphere.h"
 #include "../models/sun.h"
 #include "../models/earth.h"
 #include "../models/moon.h"
@@ -53,12 +55,20 @@ Application::Application()
     normalShader = nullptr;
     treeShader = nullptr;
     bushShader = nullptr;
+    constantShader = nullptr;
+    lambertShader = nullptr;
+    phongShader = nullptr;
+    blinnShader = nullptr;
+    sunShader = nullptr;
+    earthShader = nullptr;
+    moonShader = nullptr;
     squareModel = nullptr;
     triangleModel = nullptr;
     plainModel = nullptr;
     treeModel = nullptr;
     bushesModel = nullptr;
     loginModel = nullptr;
+    sphereModel = nullptr;
     sunModel = nullptr;
     earthModel = nullptr;
     moonModel = nullptr;
@@ -78,6 +88,7 @@ Application::~Application()
     delete treeModel;
     delete bushesModel;
     delete loginModel;
+    delete sphereModel;
     delete sunModel;
     delete earthModel;
     delete moonModel;
@@ -85,6 +96,13 @@ Application::~Application()
     delete normalShader;
     delete treeShader;
     delete bushShader;
+    delete constantShader;
+    delete lambertShader;
+    delete phongShader;
+    delete blinnShader;
+    delete sunShader;
+    delete earthShader;
+    delete moonShader;
     delete cameraController;
 
     if (window != nullptr)
@@ -139,6 +157,15 @@ void Application::createShaders()
 
     treeShader = new ShaderProgram("shaders/forest/tree.vert", "shaders/forest/forest.frag");
     bushShader = new ShaderProgram("shaders/forest/bush.vert", "shaders/forest/forest.frag");
+
+    constantShader = new ShaderProgram("shaders/lighting_spheres/lighting.vert", "shaders/lighting_spheres/constant.frag");
+    lambertShader = new ShaderProgram("shaders/lighting_spheres/lighting.vert", "shaders/lighting_spheres/lambert.frag");
+    phongShader = new ShaderProgram("shaders/lighting_spheres/lighting.vert", "shaders/lighting_spheres/phong.frag");
+    blinnShader = new ShaderProgram("shaders/lighting_spheres/lighting.vert", "shaders/lighting_spheres/blinn.frag");
+
+    sunShader = new ShaderProgram("shaders/solar_system/solar.vert", "shaders/solar_system/constant.frag");
+    earthShader = new ShaderProgram("shaders/solar_system/solar.vert", "shaders/solar_system/phong.frag");
+    moonShader = new ShaderProgram("shaders/solar_system/solar.vert", "shaders/solar_system/blinn.frag");
 }
 
 void Application::createModels()
@@ -161,6 +188,9 @@ void Application::createModels()
     loginModel = new Model();
     loginModel->create(login, sizeof(login), 6, 3, -1);
 
+    sphereModel = new Model();
+    sphereModel->create(sphere, sizeof(sphere), 6, 3, -1);
+
     sunModel = new Model();
     sunModel->create(sun, sizeof(sun), 9, 6, 3);
 
@@ -177,9 +207,11 @@ void Application::createScenes()
     scenes.push_back(new TriangleScene(triangleModel, colorShader));
     scenes.push_back(new ForestScene(treeModel, bushesModel, plainModel, normalShader, treeShader, bushShader));
     scenes.push_back(new LoginScene(loginModel, normalShader));
-    scenes.push_back(new SolarSystemScene(sunModel, earthModel, moonModel, colorShader));
+    scenes.push_back(new SolarSystemScene(sunModel, earthModel, moonModel, sunShader, earthShader, moonShader));
+    scenes.push_back(new LightingSpheresScene(sphereModel, constantShader, lambertShader, phongShader, blinnShader));
 
-    printf("Keys: 1 = transformations, 2 = triangle, 3 = forest, 4 = login, 5 = solar system, T = swap order (triangle), ESC = exit\n");
+    printf("Keys: 1 = transformations, 2 = triangle, 3 = forest, 4 = login, 5 = solar system, 6 = lighting spheres, ESC = exit\n");
+    printf("Keys: T = swap order (triangle), L = change shader (lighting spheres)\n");
     printf("Camera: W/S/A/D = move, arrows or right mouse button = look around\n");
 
     setScene(0);

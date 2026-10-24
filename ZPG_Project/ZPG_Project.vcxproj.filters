@@ -84,6 +84,9 @@
     <ClCompile Include="camera\CameraController.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="scenes\LightingSpheresScene.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="models\bushes.h">
@@ -191,6 +194,12 @@
     <ClInclude Include="camera\CameraController.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="scenes\LightingSpheresScene.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="models\spaceship.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\basic\basic.frag">
@@ -203,5 +212,14 @@
     <None Include="shaders\forest\tree.vert" />
     <None Include="shaders\forest\forest.frag" />
     <None Include="shaders\forest\bush.vert" />
+    <None Include="shaders\lighting_spheres\lighting.vert" />
+    <None Include="shaders\lighting_spheres\constant.frag" />
+    <None Include="shaders\lighting_spheres\lambert.frag" />
+    <None Include="shaders\lighting_spheres\phong.frag" />
+    <None Include="shaders\lighting_spheres\blinn.frag" />
+    <None Include="shaders\solar_system\solar.vert" />
+    <None Include="shaders\solar_system\constant.frag" />
+    <None Include="shaders\solar_system\phong.frag" />
+    <None Include="shaders\solar_system\blinn.frag" />
   </ItemGroup>
 </Project>
