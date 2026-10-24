@@ -22,6 +22,7 @@ public:
     void stop();
     void setMatrix(const char* name, const glm::mat4& matrix);
     void setVec3(const char* name, const glm::vec3& vector);
+    void setFloat(const char* name, float value);
 
     void notify(Subject* subject) override;
 };

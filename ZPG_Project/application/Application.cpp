@@ -8,6 +8,7 @@
 #include "../scenes/LoginScene.h"
 #include "../scenes/SolarSystemScene.h"
 #include "../scenes/LightingSpheresScene.h"
+#include "../scenes/ClockScene.h"
 
 #include "../models/square.h"
 #include "../models/triangle.h"
@@ -20,6 +21,7 @@
 #include "../models/earth.h"
 #include "../models/moon.h"
 #include "../models/spaceship.h"
+#include "../models/clock.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -63,6 +65,7 @@ Application::Application()
     sunShader = nullptr;
     earthShader = nullptr;
     moonShader = nullptr;
+    clockShader = nullptr;
     squareModel = nullptr;
     triangleModel = nullptr;
     plainModel = nullptr;
@@ -74,6 +77,7 @@ Application::Application()
     earthModel = nullptr;
     moonModel = nullptr;
     spaceshipModel = nullptr;
+    wallClockModel = nullptr;
     currentScene = 0;
 }
 
@@ -95,6 +99,7 @@ Application::~Application()
     delete earthModel;
     delete moonModel;
     delete spaceshipModel;
+    delete wallClockModel;
     delete colorShader;
     delete normalShader;
     delete treeShader;
@@ -106,6 +111,7 @@ Application::~Application()
     delete sunShader;
     delete earthShader;
     delete moonShader;
+    delete clockShader;
     delete cameraController;
 
     if (window != nullptr)
@@ -169,6 +175,8 @@ void Application::createShaders()
     sunShader = new ShaderProgram("shaders/solar_system/solar.vert", "shaders/solar_system/constant.frag");
     earthShader = new ShaderProgram("shaders/solar_system/solar.vert", "shaders/solar_system/phong.frag");
     moonShader = new ShaderProgram("shaders/solar_system/solar.vert", "shaders/solar_system/blinn.frag");
+
+    clockShader = new ShaderProgram("shaders/clock/clock.vert", "shaders/clock/clock.frag");
 }
 
 void Application::createModels()
@@ -205,6 +213,9 @@ void Application::createModels()
 
     spaceshipModel = new Model();
     spaceshipModel->create(spaceship, sizeof(spaceship), 9, 6, 3);
+
+    wallClockModel = new Model();
+    wallClockModel->create(clockModel, sizeof(clockModel), 9, 3, 6);
 }
 
 void Application::createScenes()
@@ -215,8 +226,9 @@ void Application::createScenes()
     scenes.push_back(new LoginScene(loginModel, normalShader));
     scenes.push_back(new SolarSystemScene(sunModel, earthModel, moonModel, spaceshipModel, sunShader, earthShader, moonShader));
     scenes.push_back(new LightingSpheresScene(sphereModel, constantShader, lambertShader, phongShader, blinnShader));
+    scenes.push_back(new ClockScene(wallClockModel, clockShader));
 
-    printf("Keys: 1 = transformations, 2 = triangle, 3 = forest, 4 = login, 5 = solar system, 6 = lighting spheres, ESC = exit\n");
+    printf("Keys: 1 = transformations, 2 = triangle, 3 = forest, 4 = login, 5 = solar system, 6 = lighting spheres, 7 = clock, ESC = exit\n");
     printf("Keys: T = swap order (triangle), L = change shader (lighting spheres)\n");
     printf("Camera: W/S/A/D = move, arrows or right mouse button = look around\n");
 

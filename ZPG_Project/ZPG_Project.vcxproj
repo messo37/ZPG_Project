@@ -28,6 +28,7 @@
     <ClCompile Include="rendering\Model.cpp" />
     <ClCompile Include="rendering\Shader.cpp" />
     <ClCompile Include="rendering\ShaderProgram.cpp" />
+    <ClCompile Include="scenes\ClockScene.cpp" />
     <ClCompile Include="scenes\ForestScene.cpp" />
     <ClCompile Include="scenes\LightingSpheresScene.cpp" />
     <ClCompile Include="scenes\LoginScene.cpp" />
@@ -47,6 +48,7 @@
     <ClInclude Include="camera\Camera.h" />
     <ClInclude Include="camera\CameraController.h" />
     <ClInclude Include="models\bushes.h" />
+    <ClInclude Include="models\clock.h" />
     <ClInclude Include="models\earth.h" />
     <ClInclude Include="models\gift.h" />
     <ClInclude Include="models\login.h" />
@@ -66,6 +68,7 @@
     <ClInclude Include="rendering\Model.h" />
     <ClInclude Include="rendering\Shader.h" />
     <ClInclude Include="rendering\ShaderProgram.h" />
+    <ClInclude Include="scenes\ClockScene.h" />
     <ClInclude Include="scenes\ForestScene.h" />
     <ClInclude Include="scenes\LightingSpheresScene.h" />
     <ClInclude Include="scenes\LoginScene.h" />
@@ -84,6 +87,8 @@
   <ItemGroup>
     <None Include="shaders\basic\basic.frag" />
     <None Include="shaders\basic\basic.vert" />
+    <None Include="shaders\clock\clock.frag" />
+    <None Include="shaders\clock\clock.vert" />
     <None Include="shaders\forest\bush.vert" />
     <None Include="shaders\basic\normal.frag" />
     <None Include="shaders\forest\forest.frag" />

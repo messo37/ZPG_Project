@@ -30,6 +30,8 @@ private:
     ShaderProgram* earthShader;
     ShaderProgram* moonShader;
 
+    ShaderProgram* clockShader;
+
     Model* squareModel;
     Model* triangleModel;
     Model* plainModel;
@@ -41,6 +43,7 @@ private:
     Model* earthModel;
     Model* moonModel;
     Model* spaceshipModel;
+    Model* wallClockModel;
 
     std::vector<Scene*> scenes;
     int currentScene;

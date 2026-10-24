@@ -87,6 +87,9 @@
     <ClCompile Include="scenes\LightingSpheresScene.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="scenes\ClockScene.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="models\bushes.h">
@@ -200,6 +203,12 @@
     <ClInclude Include="models\spaceship.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="models\clock.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="scenes\ClockScene.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\basic\basic.frag">
@@ -221,5 +230,7 @@
     <None Include="shaders\solar_system\constant.frag" />
     <None Include="shaders\solar_system\phong.frag" />
     <None Include="shaders\solar_system\blinn.frag" />
+    <None Include="shaders\clock\clock.vert" />
+    <None Include="shaders\clock\clock.frag" />
   </ItemGroup>
 </Project>

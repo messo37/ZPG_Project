@@ -76,6 +76,16 @@ void ShaderProgram::setVec3(const char* name, const glm::vec3& vector)
     glUniform3fv(location, 1, glm::value_ptr(vector));
 }
 
+void ShaderProgram::setFloat(const char* name, float value)
+{
+    GLint location = glGetUniformLocation(programID, name);
+    if (location == -1)
+    {
+        return;
+    }
+    glUniform1f(location, value);
+}
+
 void ShaderProgram::notify(Subject* subject)
 {
     Camera* camera = dynamic_cast<Camera*>(subject);

@@ -45,6 +45,41 @@ Súhrn – DRA0190
    Časť [R_obeh * T] je jeden spoločný Composite pre Zem aj Mesiac, preto sa Mesiac
    vždy pohybuje so Zemou a navyše obieha okolo nej.
 
-Poznámka: Časť kódu vznikla s pomocou AI.
-Model loginu bol vytvorený v Blenderi skriptom vygenerovaným AI. 
-Modely tree, bushes, plain, sun, earth a moon sú z cvičení (bez úprav).
+Súhrn – DRA0190 (Cvičenie 6 – osvetlenie)
+
+1. Splnené – Štyri shaderProgramy (shaders/lighting_spheres):
+   a) constant.frag – iba ambientná zložka: Ia = 0.1 * farba objektu.
+   b) lambert.frag – ambient + difúzna zložka podľa Lambertovho zákona:
+      Id = max(dot(L, N), 0) * farba.
+   c) phong.frag – ambient + difúzna + zrkadlová zložka s odrazeným vektorom
+      R = reflect(-L, N), Is = max(dot(R, V), 0)^32.
+   d) blinn.frag – ambient + difúzna + zrkadlová zložka cez half-vektor
+      H = normalize(L + V), Is = max(dot(N, H), 0)^32.
+   Osvetlenie sa počíta vo fragment shaderi (Phong shading). Normála sa transformuje
+   maticou transpose(inverse(modelMatrix)). Útlm svetla 1 / (kc + kl*d + kq*d^2).
+   Zrkadlová zložka sa nepočíta, ak je povrch odvrátený od svetla (dot(L, N) < 0).
+   Pozícia kamery sa do shadera posiela cez Observer (Camera -> ShaderProgram).
+
+2. Splnené – Scéna 5 (kláves 5), shadery v shaders/solar_system:
+   a) Slnko používa konštantný shader (ambient 1.0 * farba), preto je rovnomerne
+      viditeľné a nezávislé od smeru svetla.
+   b) Zem používa Phong, Mesiac Blinn-Phong. Bodové svetlo je v strede Slnka (0, 0, 0),
+      planéty majú osvetlenú stranu otočenú k Slnku a odvrátenú tmavú.
+   c) Pridaný model vesmírnej lode (fighter02, zdroj: DOPLNIŤ URL, licencia: DOPLNIŤ),
+      prevedený do spaceship.h Blender skriptom (vygenerovaný AI), farby vrcholov
+      vzorkované z textúry. Loď obieha okolo Zeme a je osvetlená Phongom.
+   Poznámka: vrhnuté tiene sa podľa zadania zatiaľ nepočítajú, preto môže byť Mesiac
+   osvetlený aj keď je „za“ Zemou.
+
+3. Splnené – Scéna 6 (kláves 6): štyri gule okolo bodového svetla v strede (0, 0, 0).
+   Kláves L prepína shadery Constant -> Lambert -> Phong -> Blinn (názov sa vypíše
+   do konzoly). Každá guľa je osvetlená zo strany otočenej k svetlu.
+   a) Pri zmene veľkosti okna sa volá glViewport a kamera dostane nový pomer strán
+      (setAspect -> nová projekčná matica, Observer upozorní shadery). Gule ostávajú
+      guľaté v úzkom vysokom okne (3a) aj v širokom nízkom okne (3b). FOV je vertikálny,
+      preto pri zmene šírky vidno viac alebo menej scény do strán.
+
+4. Splnené – Refaktoring: kamera (Camera, CameraController) a návrhový vzor Observer
+   (Subject, Observer), každá scéna má vlastnú kameru, modely presunuté do models/*.h,
+   shadery rozdelené do priečinkov podľa scén, Model::create s voliteľnými offsetmi
+   pre normálu a farbu, DrawableObject::setShaderProgram na prepínanie shaderov.
