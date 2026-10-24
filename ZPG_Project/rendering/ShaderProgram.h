@@ -12,6 +12,7 @@ private:
 
     glm::mat4 viewMatrix;
     glm::mat4 projectionMatrix;
+    glm::vec3 cameraPosition;
 
 public:
     ShaderProgram(const char* vertexFile, const char* fragmentFile);
@@ -20,6 +21,7 @@ public:
     void use();
     void stop();
     void setMatrix(const char* name, const glm::mat4& matrix);
+    void setVec3(const char* name, const glm::vec3& vector);
 
     void notify(Subject* subject) override;
 };

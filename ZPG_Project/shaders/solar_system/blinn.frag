@@ -40,8 +40,8 @@ void main()
     vec3 lightDir = lightPosition - worldPosition;
     vec3 viewDir = cameraPosition - worldPosition;
 
-    vec3 ambient = vec3(0.1, 0.1, 0.1);
     vec3 objectColor = vertexColor;
+    vec3 ambient = 0.1 * objectColor;
     vec3 lightColor = vec3(1.0, 1.0, 1.0);
 
     float attenuation = calculateAttenuation(length(lightDir));

@@ -9,6 +9,7 @@ ShaderProgram::ShaderProgram(const char* vertexFile, const char* fragmentFile)
 {
     viewMatrix = glm::mat4(1.0f);
     projectionMatrix = glm::mat4(1.0f);
+    cameraPosition = glm::vec3(0.0f);
 
     Shader vertexShader;
     vertexShader.load(vertexFile, GL_VERTEX_SHADER);
@@ -45,6 +46,7 @@ void ShaderProgram::use()
     glUseProgram(programID);
     setMatrix("viewMatrix", viewMatrix);
     setMatrix("projectionMatrix", projectionMatrix);
+    setVec3("cameraPosition", cameraPosition);
 }
 
 void ShaderProgram::stop()
@@ -64,6 +66,16 @@ void ShaderProgram::setMatrix(const char* name, const glm::mat4& matrix)
     glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
 }
 
+void ShaderProgram::setVec3(const char* name, const glm::vec3& vector)
+{
+    GLint location = glGetUniformLocation(programID, name);
+    if (location == -1)
+    {
+        return;
+    }
+    glUniform3fv(location, 1, glm::value_ptr(vector));
+}
+
 void ShaderProgram::notify(Subject* subject)
 {
     Camera* camera = dynamic_cast<Camera*>(subject);
@@ -71,5 +83,6 @@ void ShaderProgram::notify(Subject* subject)
     {
         viewMatrix = camera->getCamera();
         projectionMatrix = camera->getProjection();
+        cameraPosition = camera->getEye();
     }
 }
