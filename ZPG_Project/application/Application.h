@@ -40,6 +40,7 @@ private:
     Model* sunModel;
     Model* earthModel;
     Model* moonModel;
+    Model* spaceshipModel;
 
     std::vector<Scene*> scenes;
     int currentScene;

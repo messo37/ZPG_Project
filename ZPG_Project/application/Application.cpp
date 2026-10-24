@@ -19,6 +19,7 @@
 #include "../models/sun.h"
 #include "../models/earth.h"
 #include "../models/moon.h"
+#include "../models/spaceship.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -72,6 +73,7 @@ Application::Application()
     sunModel = nullptr;
     earthModel = nullptr;
     moonModel = nullptr;
+    spaceshipModel = nullptr;
     currentScene = 0;
 }
 
@@ -92,6 +94,7 @@ Application::~Application()
     delete sunModel;
     delete earthModel;
     delete moonModel;
+    delete spaceshipModel;
     delete colorShader;
     delete normalShader;
     delete treeShader;
@@ -199,6 +202,9 @@ void Application::createModels()
 
     moonModel = new Model();
     moonModel->create(moon, sizeof(moon), 9, 6, 3);
+
+    spaceshipModel = new Model();
+    spaceshipModel->create(spaceship, sizeof(spaceship), 9, 6, 3);
 }
 
 void Application::createScenes()
@@ -207,7 +213,7 @@ void Application::createScenes()
     scenes.push_back(new TriangleScene(triangleModel, colorShader));
     scenes.push_back(new ForestScene(treeModel, bushesModel, plainModel, normalShader, treeShader, bushShader));
     scenes.push_back(new LoginScene(loginModel, normalShader));
-    scenes.push_back(new SolarSystemScene(sunModel, earthModel, moonModel, sunShader, earthShader, moonShader));
+    scenes.push_back(new SolarSystemScene(sunModel, earthModel, moonModel, spaceshipModel, sunShader, earthShader, moonShader));
     scenes.push_back(new LightingSpheresScene(sphereModel, constantShader, lambertShader, phongShader, blinnShader));
 
     printf("Keys: 1 = transformations, 2 = triangle, 3 = forest, 4 = login, 5 = solar system, 6 = lighting spheres, ESC = exit\n");
