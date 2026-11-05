@@ -51,6 +51,10 @@ void main()
     {
         vertexColor = vec3(5.0, 195.0, 222.0) / 255.0;
     }
+    else if (isColor(vec3(0.0, 0.0, 0.0)) && length(position.xy) > 0.85)
+    {
+        vertexColor = vec3(0.5, 0.5, 0.5);
+    }
 
     gl_Position = projectionMatrix * viewMatrix * modelMatrix * handMatrix * vec4(position, 1.0);
 }

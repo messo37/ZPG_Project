@@ -83,3 +83,10 @@ Súhrn – DRA0190 (Cvičenie 6 – osvetlenie)
    (Subject, Observer), každá scéna má vlastnú kameru, modely presunuté do models/*.h,
    shadery rozdelené do priečinkov podľa scén, Model::create s voliteľnými offsetmi
    pre normálu a farbu, DrawableObject::setShaderProgram na prepínanie shaderov.
+
+5. Navyše – Hodiny (model clock.h z cvičení, bez úprav): sú v lese (scéna 3)
+      a ako samostatná scéna 7. Vo vertex shaderi (shaders/clock/clock.vert) sa
+      podľa farby vrcholu rozpozná ručička (červená = sekundy, zelená = minúty,
+      modrá = hodiny) a otočí sa okolo osi z o uhol podľa systémového času,
+      ktorý scéna v každom snímku posiela do shadera ako uniform (setFloat).
+      Logo je prefarbené na farbu univerzity.

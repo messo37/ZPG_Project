@@ -1,3 +1,5 @@
+#define _CRT_SECURE_NO_WARNINGS
+
 #include "ForestScene.h"
 #include "../transformations/TransformationComposite.h"
 #include "../transformations/Translate.h"
@@ -12,8 +14,10 @@ static float randomFloat(float min, float max)
     return min + (max - min) * ((float)rand() / RAND_MAX);
 }
 
-ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, ShaderProgram* shaderProgram, ShaderProgram* treeShader, ShaderProgram* bushShader)
+ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, Model* clock, ShaderProgram* shaderProgram, ShaderProgram* treeShader, ShaderProgram* bushShader, ShaderProgram* clockShader)
 {
+    this->clockShader = clockShader;
+
     srand((unsigned int)time(NULL));
 
     std::shared_ptr<Rotate> view = std::make_shared<Rotate>(-25.0f, 1.0f, 0.0f, 0.0f);
@@ -43,4 +47,24 @@ ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, ShaderProgram*
         transformation->add(std::make_shared<Scale>(randomFloat(0.15f, 0.3f)));
         addObject(new DrawableObject(bush, bushShader, transformation));
     }
+
+    std::shared_ptr<TransformationComposite> clockTransformation = std::make_shared<TransformationComposite>();
+    clockTransformation->add(view);
+    clockTransformation->add(std::make_shared<Translate>(0.0f, 0.3f, -0.55f));
+    clockTransformation->add(std::make_shared<Scale>(0.3f, 0.3f, -0.3f));
+    addObject(new DrawableObject(clock, clockShader, clockTransformation));
+}
+
+void ForestScene::draw()
+{
+    time_t now = time(NULL);
+    tm* localTime = localtime(&now);
+
+    clockShader->use();
+    clockShader->setFloat("hours", (float)(localTime->tm_hour % 12));
+    clockShader->setFloat("minutes", (float)localTime->tm_min);
+    clockShader->setFloat("seconds", (float)localTime->tm_sec);
+    clockShader->stop();
+
+    Scene::draw();
 }

@@ -222,7 +222,7 @@ void Application::createScenes()
 {
     scenes.push_back(new TransformationScene(squareModel, colorShader));
     scenes.push_back(new TriangleScene(triangleModel, colorShader));
-    scenes.push_back(new ForestScene(treeModel, bushesModel, plainModel, normalShader, treeShader, bushShader));
+    scenes.push_back(new ForestScene(treeModel, bushesModel, plainModel, wallClockModel, normalShader, treeShader, bushShader, clockShader));
     scenes.push_back(new LoginScene(loginModel, normalShader));
     scenes.push_back(new SolarSystemScene(sunModel, earthModel, moonModel, spaceshipModel, sunShader, earthShader, moonShader));
     scenes.push_back(new LightingSpheresScene(sphereModel, constantShader, lambertShader, phongShader, blinnShader));
