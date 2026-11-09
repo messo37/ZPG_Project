@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -19,89 +19,111 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="application\Application.cpp" />
-    <ClCompile Include="camera\Camera.cpp" />
-    <ClCompile Include="camera\CameraController.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="observer\Subject.cpp" />
-    <ClCompile Include="rendering\DrawableObject.cpp" />
-    <ClCompile Include="rendering\Model.cpp" />
-    <ClCompile Include="rendering\Shader.cpp" />
-    <ClCompile Include="rendering\ShaderProgram.cpp" />
-    <ClCompile Include="scenes\ClockScene.cpp" />
-    <ClCompile Include="scenes\ForestScene.cpp" />
-    <ClCompile Include="scenes\LightingSpheresScene.cpp" />
-    <ClCompile Include="scenes\LoginScene.cpp" />
-    <ClCompile Include="scenes\Scene.cpp" />
-    <ClCompile Include="scenes\SolarSystemScene.cpp" />
-    <ClCompile Include="scenes\TransformationScene.cpp" />
-    <ClCompile Include="scenes\TriangleScene.cpp" />
-    <ClCompile Include="transformations\CompositeTest.cpp" />
-    <ClCompile Include="transformations\DynamicRotate.cpp" />
-    <ClCompile Include="transformations\Rotate.cpp" />
-    <ClCompile Include="transformations\Scale.cpp" />
-    <ClCompile Include="transformations\TransformationComposite.cpp" />
-    <ClCompile Include="transformations\Translate.cpp" />
+    <ClCompile Include="src\application\Application.cpp" />
+    <ClCompile Include="src\camera\Camera.cpp" />
+    <ClCompile Include="src\camera\CameraController.cpp" />
+    <ClCompile Include="src\observer\Subject.cpp" />
+    <ClCompile Include="src\rendering\CubeMap.cpp" />
+    <ClCompile Include="src\rendering\DrawableObject.cpp" />
+    <ClCompile Include="src\rendering\Model.cpp" />
+    <ClCompile Include="src\rendering\Shader.cpp" />
+    <ClCompile Include="src\rendering\ShaderProgram.cpp" />
+    <ClCompile Include="src\rendering\Skybox.cpp" />
+    <ClCompile Include="src\rendering\Texture.cpp" />
+    <ClCompile Include="src\scenes\ClassroomScene.cpp" />
+    <ClCompile Include="src\scenes\ClockScene.cpp" />
+    <ClCompile Include="src\scenes\ForestScene.cpp" />
+    <ClCompile Include="src\scenes\LightingSpheresScene.cpp" />
+    <ClCompile Include="src\scenes\LoginScene.cpp" />
+    <ClCompile Include="src\scenes\Scene.cpp" />
+    <ClCompile Include="src\scenes\SolarSystemScene.cpp" />
+    <ClCompile Include="src\scenes\TexturedScene.cpp" />
+    <ClCompile Include="src\scenes\TransformationScene.cpp" />
+    <ClCompile Include="src\scenes\TriangleScene.cpp" />
+    <ClCompile Include="src\transformations\Bounce.cpp" />
+    <ClCompile Include="src\transformations\CompositeTest.cpp" />
+    <ClCompile Include="src\transformations\DynamicRotate.cpp" />
+    <ClCompile Include="src\transformations\Rotate.cpp" />
+    <ClCompile Include="src\transformations\Scale.cpp" />
+    <ClCompile Include="src\transformations\SwitchTransformation.cpp" />
+    <ClCompile Include="src\transformations\TransformationComposite.cpp" />
+    <ClCompile Include="src\transformations\Translate.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="application\Application.h" />
-    <ClInclude Include="camera\Camera.h" />
-    <ClInclude Include="camera\CameraController.h" />
-    <ClInclude Include="models\bushes.h" />
-    <ClInclude Include="models\clock.h" />
-    <ClInclude Include="models\earth.h" />
-    <ClInclude Include="models\gift.h" />
-    <ClInclude Include="models\login.h" />
-    <ClInclude Include="models\moon.h" />
-    <ClInclude Include="models\plain.h" />
-    <ClInclude Include="models\spaceship.h" />
-    <ClInclude Include="models\sphere.h" />
-    <ClInclude Include="models\square.h" />
-    <ClInclude Include="models\sun.h" />
-    <ClInclude Include="models\suzi_flat.h" />
-    <ClInclude Include="models\suzi_smooth.h" />
-    <ClInclude Include="models\tree.h" />
-    <ClInclude Include="models\triangle.h" />
-    <ClInclude Include="observer\Observer.h" />
-    <ClInclude Include="observer\Subject.h" />
-    <ClInclude Include="rendering\DrawableObject.h" />
-    <ClInclude Include="rendering\Model.h" />
-    <ClInclude Include="rendering\Shader.h" />
-    <ClInclude Include="rendering\ShaderProgram.h" />
-    <ClInclude Include="scenes\ClockScene.h" />
-    <ClInclude Include="scenes\ForestScene.h" />
-    <ClInclude Include="scenes\LightingSpheresScene.h" />
-    <ClInclude Include="scenes\LoginScene.h" />
-    <ClInclude Include="scenes\Scene.h" />
-    <ClInclude Include="scenes\SolarSystemScene.h" />
-    <ClInclude Include="scenes\TransformationScene.h" />
-    <ClInclude Include="scenes\TriangleScene.h" />
-    <ClInclude Include="transformations\CompositeTest.h" />
-    <ClInclude Include="transformations\DynamicRotate.h" />
-    <ClInclude Include="transformations\Rotate.h" />
-    <ClInclude Include="transformations\Scale.h" />
-    <ClInclude Include="transformations\Transformation.h" />
-    <ClInclude Include="transformations\TransformationComposite.h" />
-    <ClInclude Include="transformations\Translate.h" />
+    <ClInclude Include="include\application\Application.h" />
+    <ClInclude Include="include\camera\Camera.h" />
+    <ClInclude Include="include\camera\CameraController.h" />
+    <ClInclude Include="include\observer\Observer.h" />
+    <ClInclude Include="include\observer\Subject.h" />
+    <ClInclude Include="include\rendering\CubeMap.h" />
+    <ClInclude Include="include\rendering\DrawableObject.h" />
+    <ClInclude Include="include\rendering\Model.h" />
+    <ClInclude Include="include\rendering\ShaderProgram.h" />
+    <ClInclude Include="include\rendering\Skybox.h" />
+    <ClInclude Include="include\rendering\Texture.h" />
+    <ClInclude Include="include\scenes\ClassroomScene.h" />
+    <ClInclude Include="include\scenes\ClockScene.h" />
+    <ClInclude Include="include\scenes\ForestScene.h" />
+    <ClInclude Include="include\scenes\LightingSpheresScene.h" />
+    <ClInclude Include="include\scenes\LoginScene.h" />
+    <ClInclude Include="include\scenes\Scene.h" />
+    <ClInclude Include="include\scenes\SolarSystemScene.h" />
+    <ClInclude Include="include\scenes\TexturedScene.h" />
+    <ClInclude Include="include\scenes\TransformationScene.h" />
+    <ClInclude Include="include\scenes\TriangleScene.h" />
+    <ClInclude Include="include\transformations\Bounce.h" />
+    <ClInclude Include="include\transformations\CompositeTest.h" />
+    <ClInclude Include="include\transformations\DynamicRotate.h" />
+    <ClInclude Include="include\transformations\Rotate.h" />
+    <ClInclude Include="include\transformations\Scale.h" />
+    <ClInclude Include="include\transformations\SwitchTransformation.h" />
+    <ClInclude Include="include\transformations\Transformation.h" />
+    <ClInclude Include="include\transformations\TransformationComposite.h" />
+    <ClInclude Include="include\transformations\Translate.h" />
+    <ClInclude Include="resources\models\bushes.h" />
+    <ClInclude Include="resources\models\clock.h" />
+    <ClInclude Include="resources\models\earth.h" />
+    <ClInclude Include="resources\models\gift.h" />
+    <ClInclude Include="resources\models\login.h" />
+    <ClInclude Include="resources\models\moon.h" />
+    <ClInclude Include="resources\models\plain.h" />
+    <ClInclude Include="resources\models\plain_uv.h" />
+    <ClInclude Include="resources\models\spaceship.h" />
+    <ClInclude Include="resources\models\sphere.h" />
+    <ClInclude Include="resources\models\square.h" />
+    <ClInclude Include="resources\models\sun.h" />
+    <ClInclude Include="resources\models\suzi_flat.h" />
+    <ClInclude Include="resources\models\suzi_smooth.h" />
+    <ClInclude Include="resources\models\tree.h" />
+    <ClInclude Include="resources\models\triangle.h" />
+    <ClInclude Include="src\rendering\Shader.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="shaders\basic\basic.frag" />
-    <None Include="shaders\basic\basic.vert" />
-    <None Include="shaders\clock\clock.frag" />
-    <None Include="shaders\clock\clock.vert" />
-    <None Include="shaders\forest\bush.vert" />
-    <None Include="shaders\basic\normal.frag" />
-    <None Include="shaders\forest\forest.frag" />
-    <None Include="shaders\forest\tree.vert" />
-    <None Include="shaders\lighting_spheres\blinn.frag" />
-    <None Include="shaders\lighting_spheres\constant.frag" />
-    <None Include="shaders\lighting_spheres\lambert.frag" />
-    <None Include="shaders\lighting_spheres\lighting.vert" />
-    <None Include="shaders\lighting_spheres\phong.frag" />
-    <None Include="shaders\solar_system\blinn.frag" />
-    <None Include="shaders\solar_system\constant.frag" />
-    <None Include="shaders\solar_system\phong.frag" />
-    <None Include="shaders\solar_system\solar.vert" />
+    <None Include="resources\models\furniture\License_Kenney.txt" />
+    <None Include="resources\shaders\basic\basic.frag" />
+    <None Include="resources\shaders\basic\basic.vert" />
+    <None Include="resources\shaders\basic\normal.frag" />
+    <None Include="resources\shaders\clock\clock.frag" />
+    <None Include="resources\shaders\clock\clock.vert" />
+    <None Include="resources\shaders\forest\bush.vert" />
+    <None Include="resources\shaders\forest\firefly.frag" />
+    <None Include="resources\shaders\forest\forest.frag" />
+    <None Include="resources\shaders\forest\ground.vert" />
+    <None Include="resources\shaders\forest\tree.vert" />
+    <None Include="resources\shaders\lighting_spheres\blinn.frag" />
+    <None Include="resources\shaders\lighting_spheres\constant.frag" />
+    <None Include="resources\shaders\lighting_spheres\lambert.frag" />
+    <None Include="resources\shaders\lighting_spheres\lighting.vert" />
+    <None Include="resources\shaders\lighting_spheres\phong.frag" />
+    <None Include="resources\shaders\skybox\skybox.frag" />
+    <None Include="resources\shaders\skybox\skybox.vert" />
+    <None Include="resources\shaders\solar_system\blinn.frag" />
+    <None Include="resources\shaders\solar_system\constant.frag" />
+    <None Include="resources\shaders\solar_system\phong.frag" />
+    <None Include="resources\shaders\solar_system\solar.vert" />
+    <None Include="resources\shaders\textured\textured.frag" />
+    <None Include="resources\shaders\textured\textured.vert" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
@@ -196,7 +218,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glm;C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glfw-3.5.1.bin.WIN64\include;C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glad\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir);C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glm;C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\stb;C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glfw-3.5.1.bin.WIN64\include;C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glad\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -217,7 +239,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glm;C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glfw-3.5.1.bin.WIN64\include;C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glad\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir);C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glm;C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\stb;C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glfw-3.5.1.bin.WIN64\include;C:\Users\messo37\OneDrive - V4 Account s.r.o\Desktop\Skola\5_Semester\ZPG_2026\Libraries\glad\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>

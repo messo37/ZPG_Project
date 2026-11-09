@@ -1,0 +1,30 @@
+#include <scenes/TexturedScene.h>
+#include <transformations/TransformationComposite.h>
+#include <transformations/Translate.h>
+#include <transformations/Scale.h>
+#include <transformations/DynamicRotate.h>
+
+TexturedScene::TexturedScene(Model* plain, Model* shrek, Model* fiona, Model* toilet, ShaderProgram* textureShader,
+    Texture* woodTexture, Texture* shrekTexture, Texture* fionaTexture, Texture* toiletTexture, Skybox* skybox)
+{
+    camera->setPosition(glm::vec3(0.0f, 1.5f, 6.0f), 100.0f, 270.0f);
+    setSkybox(skybox);
+
+    std::shared_ptr<TransformationComposite> floorTransformation = std::make_shared<TransformationComposite>();
+    floorTransformation->add(std::make_shared<Scale>(4.0f, 1.0f, 3.0f));
+    addObject(new DrawableObject(plain, textureShader, floorTransformation, woodTexture));
+
+    std::shared_ptr<TransformationComposite> shrekTransformation = std::make_shared<TransformationComposite>();
+    shrekTransformation->add(std::make_shared<Translate>(-2.2f, 0.0f, 0.5f));
+    addObject(new DrawableObject(shrek, textureShader, shrekTransformation, shrekTexture));
+
+    std::shared_ptr<TransformationComposite> toiletTransformation = std::make_shared<TransformationComposite>();
+    toiletTransformation->add(std::make_shared<Translate>(0.0f, 0.0f, -1.0f));
+    toiletTransformation->add(std::make_shared<Scale>(0.8f));
+    addObject(new DrawableObject(toilet, textureShader, toiletTransformation, toiletTexture));
+
+    std::shared_ptr<TransformationComposite> fionaTransformation = std::make_shared<TransformationComposite>();
+    fionaTransformation->add(std::make_shared<Translate>(2.2f, 0.0f, 0.5f));
+    fionaTransformation->add(std::make_shared<DynamicRotate>(30.0f, 0.0f, 1.0f, 0.0f));
+    addObject(new DrawableObject(fiona, textureShader, fionaTransformation, fionaTexture));
+}

@@ -1,236 +1,387 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    <Filter Include="include">
+      <UniqueIdentifier>{a4fe241f-80b8-5e8f-bcc3-5fca89839c33}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    <Filter Include="include\application">
+      <UniqueIdentifier>{70d2f0b9-1ac7-5912-9c52-654d1ff59679}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    <Filter Include="include\camera">
+      <UniqueIdentifier>{f2f9dcbc-7766-59c8-80bb-64d93483c97c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="models">
-      <UniqueIdentifier>{592d7a6b-e5b3-4a6b-b4df-9a21923cdbc1}</UniqueIdentifier>
+    <Filter Include="include\observer">
+      <UniqueIdentifier>{524da556-2fc7-501a-9e87-3740d646a4c9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="shaders">
-      <UniqueIdentifier>{e2f85524-55df-4793-b3a1-f18f4380b277}</UniqueIdentifier>
+    <Filter Include="include\rendering">
+      <UniqueIdentifier>{6ae238e9-ef84-54b4-8c3f-c97df35d808b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="include\scenes">
+      <UniqueIdentifier>{ee08ea6c-7d13-5852-858b-1266ad1e0cdc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="include\transformations">
+      <UniqueIdentifier>{d16b5159-d640-58cc-871b-4335c9e669a7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources">
+      <UniqueIdentifier>{857898a1-1fe5-5ed2-aa63-08d1afa55df7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources\models">
+      <UniqueIdentifier>{fc62887e-95b0-5ba1-bb90-4ab1e6674229}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources\models\furniture">
+      <UniqueIdentifier>{845183b0-1d61-5fde-9e12-0b6fb2be8445}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources\shaders">
+      <UniqueIdentifier>{06450c80-bc40-5b49-8656-c6d2cbf1def0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources\shaders\basic">
+      <UniqueIdentifier>{d8c11f2d-7294-5747-bba6-8afd84f7d094}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources\shaders\clock">
+      <UniqueIdentifier>{da831d8f-9ddb-5a0d-9aa1-bd8563ac5e7d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources\shaders\forest">
+      <UniqueIdentifier>{d5fa577b-6f22-541b-a36f-e88696f84d9b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources\shaders\lighting_spheres">
+      <UniqueIdentifier>{5ad29992-cd39-5260-aae6-585002065687}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources\shaders\skybox">
+      <UniqueIdentifier>{7157b0a0-5f9c-511a-a42a-b361e9de3a6a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources\shaders\solar_system">
+      <UniqueIdentifier>{f847ddfe-fbca-5337-aea7-50490228d494}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="resources\shaders\textured">
+      <UniqueIdentifier>{240ed48d-5d0a-5a28-9b75-77cbc12f7866}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{34ef91a0-2e99-5173-b93b-60637269e146}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\application">
+      <UniqueIdentifier>{f23487e4-8a62-5262-b0fa-36002342fa8d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\camera">
+      <UniqueIdentifier>{20a4af78-17c8-5023-a3da-8bb05eb6345b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\observer">
+      <UniqueIdentifier>{19ee9a9c-04a2-502e-8b8e-964a88780f5f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\rendering">
+      <UniqueIdentifier>{3068ed44-f283-5e74-ad10-d0455196d54b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\scenes">
+      <UniqueIdentifier>{a66c30db-3074-53fa-83db-3e33b3015ab5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\transformations">
+      <UniqueIdentifier>{bc52b9e3-a5cc-506f-a845-8df6681d3fbc}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="src\application\Application.cpp">
+      <Filter>src\application</Filter>
     </ClCompile>
-    <ClCompile Include="application\Application.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\camera\Camera.cpp">
+      <Filter>src\camera</Filter>
     </ClCompile>
-    <ClCompile Include="rendering\Model.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\camera\CameraController.cpp">
+      <Filter>src\camera</Filter>
     </ClCompile>
-    <ClCompile Include="rendering\Shader.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\observer\Subject.cpp">
+      <Filter>src\observer</Filter>
     </ClCompile>
-    <ClCompile Include="rendering\ShaderProgram.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\rendering\CubeMap.cpp">
+      <Filter>src\rendering</Filter>
     </ClCompile>
-    <ClCompile Include="transformations\TransformationComposite.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\rendering\DrawableObject.cpp">
+      <Filter>src\rendering</Filter>
     </ClCompile>
-    <ClCompile Include="transformations\Translate.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\rendering\Model.cpp">
+      <Filter>src\rendering</Filter>
     </ClCompile>
-    <ClCompile Include="transformations\Rotate.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\rendering\Shader.cpp">
+      <Filter>src\rendering</Filter>
     </ClCompile>
-    <ClCompile Include="transformations\DynamicRotate.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\rendering\ShaderProgram.cpp">
+      <Filter>src\rendering</Filter>
     </ClCompile>
-    <ClCompile Include="transformations\Scale.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\rendering\Skybox.cpp">
+      <Filter>src\rendering</Filter>
     </ClCompile>
-    <ClCompile Include="transformations\CompositeTest.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\rendering\Texture.cpp">
+      <Filter>src\rendering</Filter>
     </ClCompile>
-    <ClCompile Include="rendering\DrawableObject.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\scenes\ClassroomScene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
-    <ClCompile Include="scenes\Scene.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\scenes\ClockScene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
-    <ClCompile Include="scenes\TransformationScene.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\scenes\ForestScene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
-    <ClCompile Include="scenes\TriangleScene.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\scenes\LightingSpheresScene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
-    <ClCompile Include="scenes\ForestScene.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\scenes\LoginScene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
-    <ClCompile Include="scenes\LoginScene.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\scenes\Scene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
-    <ClCompile Include="scenes\SolarSystemScene.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\scenes\SolarSystemScene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
-    <ClCompile Include="observer\Subject.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\scenes\TexturedScene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
-    <ClCompile Include="camera\Camera.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\scenes\TransformationScene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
-    <ClCompile Include="camera\CameraController.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\scenes\TriangleScene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
-    <ClCompile Include="scenes\LightingSpheresScene.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\transformations\Bounce.cpp">
+      <Filter>src\transformations</Filter>
     </ClCompile>
-    <ClCompile Include="scenes\ClockScene.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\transformations\CompositeTest.cpp">
+      <Filter>src\transformations</Filter>
+    </ClCompile>
+    <ClCompile Include="src\transformations\DynamicRotate.cpp">
+      <Filter>src\transformations</Filter>
+    </ClCompile>
+    <ClCompile Include="src\transformations\Rotate.cpp">
+      <Filter>src\transformations</Filter>
+    </ClCompile>
+    <ClCompile Include="src\transformations\Scale.cpp">
+      <Filter>src\transformations</Filter>
+    </ClCompile>
+    <ClCompile Include="src\transformations\SwitchTransformation.cpp">
+      <Filter>src\transformations</Filter>
+    </ClCompile>
+    <ClCompile Include="src\transformations\TransformationComposite.cpp">
+      <Filter>src\transformations</Filter>
+    </ClCompile>
+    <ClCompile Include="src\transformations\Translate.cpp">
+      <Filter>src\transformations</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="models\bushes.h">
-      <Filter>models</Filter>
+    <ClInclude Include="include\application\Application.h">
+      <Filter>include\application</Filter>
     </ClInclude>
-    <ClInclude Include="models\gift.h">
-      <Filter>models</Filter>
+    <ClInclude Include="include\camera\Camera.h">
+      <Filter>include\camera</Filter>
     </ClInclude>
-    <ClInclude Include="models\plain.h">
-      <Filter>models</Filter>
+    <ClInclude Include="include\camera\CameraController.h">
+      <Filter>include\camera</Filter>
     </ClInclude>
-    <ClInclude Include="models\sphere.h">
-      <Filter>models</Filter>
+    <ClInclude Include="include\observer\Observer.h">
+      <Filter>include\observer</Filter>
     </ClInclude>
-    <ClInclude Include="models\suzi_flat.h">
-      <Filter>models</Filter>
+    <ClInclude Include="include\observer\Subject.h">
+      <Filter>include\observer</Filter>
     </ClInclude>
-    <ClInclude Include="models\suzi_smooth.h">
-      <Filter>models</Filter>
+    <ClInclude Include="include\rendering\CubeMap.h">
+      <Filter>include\rendering</Filter>
     </ClInclude>
-    <ClInclude Include="models\tree.h">
-      <Filter>models</Filter>
+    <ClInclude Include="include\rendering\DrawableObject.h">
+      <Filter>include\rendering</Filter>
     </ClInclude>
-    <ClInclude Include="application\Application.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\rendering\Model.h">
+      <Filter>include\rendering</Filter>
     </ClInclude>
-    <ClInclude Include="models\earth.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\rendering\ShaderProgram.h">
+      <Filter>include\rendering</Filter>
     </ClInclude>
-    <ClInclude Include="models\login.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\rendering\Skybox.h">
+      <Filter>include\rendering</Filter>
     </ClInclude>
-    <ClInclude Include="models\moon.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\rendering\Texture.h">
+      <Filter>include\rendering</Filter>
     </ClInclude>
-    <ClInclude Include="models\sun.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\scenes\ClassroomScene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="rendering\Model.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\scenes\ClockScene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="rendering\Shader.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\scenes\ForestScene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="rendering\ShaderProgram.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\scenes\LightingSpheresScene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="transformations\Transformation.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\scenes\LoginScene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="transformations\TransformationComposite.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\scenes\Scene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="transformations\Translate.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\scenes\SolarSystemScene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="transformations\Rotate.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\scenes\TexturedScene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="transformations\DynamicRotate.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\scenes\TransformationScene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="transformations\Scale.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\scenes\TriangleScene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="transformations\CompositeTest.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\transformations\Bounce.h">
+      <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="rendering\DrawableObject.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\transformations\CompositeTest.h">
+      <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="scenes\Scene.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\transformations\DynamicRotate.h">
+      <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="scenes\TransformationScene.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\transformations\Rotate.h">
+      <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="scenes\TriangleScene.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\transformations\Scale.h">
+      <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="scenes\ForestScene.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\transformations\SwitchTransformation.h">
+      <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="scenes\LoginScene.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\transformations\Transformation.h">
+      <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="scenes\SolarSystemScene.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\transformations\TransformationComposite.h">
+      <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="observer\Observer.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="include\transformations\Translate.h">
+      <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="observer\Subject.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="resources\models\bushes.h">
+      <Filter>resources\models</Filter>
     </ClInclude>
-    <ClInclude Include="camera\Camera.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="resources\models\clock.h">
+      <Filter>resources\models</Filter>
     </ClInclude>
-    <ClInclude Include="models\square.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="resources\models\earth.h">
+      <Filter>resources\models</Filter>
     </ClInclude>
-    <ClInclude Include="models\triangle.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="resources\models\gift.h">
+      <Filter>resources\models</Filter>
     </ClInclude>
-    <ClInclude Include="camera\CameraController.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="resources\models\login.h">
+      <Filter>resources\models</Filter>
     </ClInclude>
-    <ClInclude Include="scenes\LightingSpheresScene.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="resources\models\moon.h">
+      <Filter>resources\models</Filter>
     </ClInclude>
-    <ClInclude Include="models\spaceship.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="resources\models\plain.h">
+      <Filter>resources\models</Filter>
     </ClInclude>
-    <ClInclude Include="models\clock.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="resources\models\plain_uv.h">
+      <Filter>resources\models</Filter>
     </ClInclude>
-    <ClInclude Include="scenes\ClockScene.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="resources\models\spaceship.h">
+      <Filter>resources\models</Filter>
+    </ClInclude>
+    <ClInclude Include="resources\models\sphere.h">
+      <Filter>resources\models</Filter>
+    </ClInclude>
+    <ClInclude Include="resources\models\square.h">
+      <Filter>resources\models</Filter>
+    </ClInclude>
+    <ClInclude Include="resources\models\sun.h">
+      <Filter>resources\models</Filter>
+    </ClInclude>
+    <ClInclude Include="resources\models\suzi_flat.h">
+      <Filter>resources\models</Filter>
+    </ClInclude>
+    <ClInclude Include="resources\models\suzi_smooth.h">
+      <Filter>resources\models</Filter>
+    </ClInclude>
+    <ClInclude Include="resources\models\tree.h">
+      <Filter>resources\models</Filter>
+    </ClInclude>
+    <ClInclude Include="resources\models\triangle.h">
+      <Filter>resources\models</Filter>
+    </ClInclude>
+    <ClInclude Include="src\rendering\Shader.h">
+      <Filter>src\rendering</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="shaders\basic\basic.frag">
-      <Filter>shaders</Filter>
+    <None Include="resources\models\furniture\License_Kenney.txt">
+      <Filter>resources\models\furniture</Filter>
     </None>
-    <None Include="shaders\basic\basic.vert">
-      <Filter>shaders</Filter>
+    <None Include="resources\shaders\basic\basic.frag">
+      <Filter>resources\shaders\basic</Filter>
     </None>
-    <None Include="shaders\basic\normal.frag" />
-    <None Include="shaders\forest\tree.vert" />
-    <None Include="shaders\forest\forest.frag" />
-    <None Include="shaders\forest\bush.vert" />
-    <None Include="shaders\lighting_spheres\lighting.vert" />
-    <None Include="shaders\lighting_spheres\constant.frag" />
-    <None Include="shaders\lighting_spheres\lambert.frag" />
-    <None Include="shaders\lighting_spheres\phong.frag" />
-    <None Include="shaders\lighting_spheres\blinn.frag" />
-    <None Include="shaders\solar_system\solar.vert" />
-    <None Include="shaders\solar_system\constant.frag" />
-    <None Include="shaders\solar_system\phong.frag" />
-    <None Include="shaders\solar_system\blinn.frag" />
-    <None Include="shaders\clock\clock.vert" />
-    <None Include="shaders\clock\clock.frag" />
+    <None Include="resources\shaders\basic\basic.vert">
+      <Filter>resources\shaders\basic</Filter>
+    </None>
+    <None Include="resources\shaders\basic\normal.frag">
+      <Filter>resources\shaders\basic</Filter>
+    </None>
+    <None Include="resources\shaders\clock\clock.frag">
+      <Filter>resources\shaders\clock</Filter>
+    </None>
+    <None Include="resources\shaders\clock\clock.vert">
+      <Filter>resources\shaders\clock</Filter>
+    </None>
+    <None Include="resources\shaders\forest\bush.vert">
+      <Filter>resources\shaders\forest</Filter>
+    </None>
+    <None Include="resources\shaders\forest\firefly.frag">
+      <Filter>resources\shaders\forest</Filter>
+    </None>
+    <None Include="resources\shaders\forest\forest.frag">
+      <Filter>resources\shaders\forest</Filter>
+    </None>
+    <None Include="resources\shaders\forest\ground.vert">
+      <Filter>resources\shaders\forest</Filter>
+    </None>
+    <None Include="resources\shaders\forest\tree.vert">
+      <Filter>resources\shaders\forest</Filter>
+    </None>
+    <None Include="resources\shaders\lighting_spheres\blinn.frag">
+      <Filter>resources\shaders\lighting_spheres</Filter>
+    </None>
+    <None Include="resources\shaders\lighting_spheres\constant.frag">
+      <Filter>resources\shaders\lighting_spheres</Filter>
+    </None>
+    <None Include="resources\shaders\lighting_spheres\lambert.frag">
+      <Filter>resources\shaders\lighting_spheres</Filter>
+    </None>
+    <None Include="resources\shaders\lighting_spheres\lighting.vert">
+      <Filter>resources\shaders\lighting_spheres</Filter>
+    </None>
+    <None Include="resources\shaders\lighting_spheres\phong.frag">
+      <Filter>resources\shaders\lighting_spheres</Filter>
+    </None>
+    <None Include="resources\shaders\skybox\skybox.frag">
+      <Filter>resources\shaders\skybox</Filter>
+    </None>
+    <None Include="resources\shaders\skybox\skybox.vert">
+      <Filter>resources\shaders\skybox</Filter>
+    </None>
+    <None Include="resources\shaders\solar_system\blinn.frag">
+      <Filter>resources\shaders\solar_system</Filter>
+    </None>
+    <None Include="resources\shaders\solar_system\constant.frag">
+      <Filter>resources\shaders\solar_system</Filter>
+    </None>
+    <None Include="resources\shaders\solar_system\phong.frag">
+      <Filter>resources\shaders\solar_system</Filter>
+    </None>
+    <None Include="resources\shaders\solar_system\solar.vert">
+      <Filter>resources\shaders\solar_system</Filter>
+    </None>
+    <None Include="resources\shaders\textured\textured.frag">
+      <Filter>resources\shaders\textured</Filter>
+    </None>
+    <None Include="resources\shaders\textured\textured.vert">
+      <Filter>resources\shaders\textured</Filter>
+    </None>
   </ItemGroup>
 </Project>

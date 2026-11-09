@@ -1,92 +1,64 @@
-Súhrn – DRA0190
+Súhrn – DRA0190 (Cvičenie 8 – textúry, skybox, učebňa EB408)
 
-1. Splnené – Vo vertex shaderi je uniform mat4 modelMatrix a každý vrchol sa násobí
-   gl_Position = modelMatrix * vec4(position, 1.0). Bod je v homogénnych súradniciach (w = 1),
-   preto sa posun, rotácia aj zmena veľkosti dajú zapísať jednou maticou 4x4.
+1. Splnené – Textúry (scéna 8, kláves 8):
+   a) Knihovna stb_image (Libraries/stb). Trieda Texture načíta obrázok (stbi_load,
+      stbi_set_flip_vertically_on_load – OpenGL má počiatok textúry vľavo dole),
+      nahrá ho do GPU (glTexImage2D), vygeneruje mipmapy (glGenerateMipmap),
+      nastaví GL_REPEAT a filter GL_LINEAR_MIPMAP_LINEAR (trilineárna filtrácia).
+      Model obsahuje UV súradnice (atribút location = 3), Model::loadObj načíta .obj
+      (v, vt, vn, f). Pri rasterizácii sa UV interpolujú pre každý fragment
+      a fragment shader načíta farbu texelu: texture(textureUnitID, uv)
+      (inverzné mapovanie). Farba z textúry sa používa ako objectColor v Phongovi.
+   b) Každý DrawableObject má vlastnú textúru a každá textúra vlastnú textúrovaciu
+      jednotku (glActiveTexture(GL_TEXTURE0 + unit)). Pri kreslení sa textúra
+      naviaže a číslo jednotky sa pošle do uniform sampler2D (setInt).
+      V scéne sú Shrek, Fiona, toaleta a drevená podlaha – každý s inou textúrou.
+   c) Skybox: CubeMap načíta 6 obrázkov do GL_TEXTURE_CUBE_MAP (+X, -X, +Y, -Y,
+      +Z, -Z). Súradnica textúry je smerový vektor = pozícia vrcholu kocky.
+      Vo vertex shaderi sa z view matice odstráni posun (mat4(mat3(viewMatrix))),
+      takže sa obloha pohybuje s kamerou a pôsobí nekonečne ďaleko. Kreslí sa ako
+      prvá so zakázaným zápisom do z-bufferu (glDepthMask(GL_FALSE)), preto je vždy
+      za ostatnými objektmi.
 
-2. Splnené – Trieda DrawableObject obsahuje Model, ShaderProgram a Transformation.
-   Transformácia môže byť jedna (Translate, Rotate, Scale) alebo ich kombinácia
-   (TransformationComposite). Scéna 1 (kláves 1) ukazuje tri objekty s rôznymi kombináciami.
+2. Splnené – Učebňa EB408 (scéna 9, kláves 9):
+   a) Modely učebne, dverí, zárubne a tabule z LMS (.blend) boli v Blenderi
+      exportované do .obj (os Y hore, rozmery v metroch) a načítané cez loadObj,
+      každý so svojou textúrou. Dvere a tabuľa sú umiestnené transformáciami.
+   b) Ďalšie modely: stoly a oranžové stoličky učebne (table.blend, OrangeChair.blend
+      z LMS, EB408Models), na každom stole 2 monitory, klávesnice a myši, katedra,
+      knižnica s knihami, kvetina, kôš, stropné lampy (Kenney Furniture Kit, CC0),
+      hodiny ukazujúce aktuálny čas, Shrek a Fiona. Farby materiálov nábytku boli
+      skriptom (vygenerovaný AI) zapečené do malej textúry – palety, UV vrcholov
+      ukazujú na farbu materiálu. Stôl s dvoma miestami stavia metóda addDesk(x, z, uhol) (addStudent pre každé miesto),
+      rady lavíc vznikajú v cykle (skladanie transformácií: miesto * rotácia * mierka).
+   c) Tabuľa zobrazuje Phongov osvetľovací model: I = Ia + Id + Is, vzorce pre
+      difúznu a zrkadlovú zložku, Blinnov half-vektor, útlm svetla, normálovú
+      maticu N = (M⁻¹)ᵀ a nákres vektorov n, l, r, v (upravená textúra tabule).
+   d) Splnené – Video prechodu učebňou nahrané na Discord.
 
-3. Splnené – Statické transformácie (Translate, Rotate, Scale) vypočítajú maticu raz
-   v konštruktore. Dynamická DynamicRotate počíta uhol z času (uhol = rýchlosť * glfwGetTime()),
-   takže sa mení v každom snímku. V scéne 1 sú horné dva štvorce statické, dolný dynamický.
+3. Splnené – Úpravy podľa prednášky 6:
+   Normálová matica N = transpose(inverse(mat3(M))) sa počíta na CPU raz pre objekt
+   (DrawableObject::draw) a posiela sa do shadera ako uniform mat3 normalMatrix
+   (normálu nesmieme posunúť ani neuniformne škálovať – zachováva kolmosť).
+   Útlm svetla je orezaný funkciou clamp(att, 0, 1).
+   Projekt je rozdelený na include/ (verejné hlavičky), src/ (implementácia,
+   vnútorná trieda Shader) a resources/ (modely, textúry, shadery).
 
-4. Splnené – Scéna 2 (kláves 2), klávesom T sa prehodí poradie. Stredný trojuholník je bez
-   transformácie (na porovnanie).
-   a) M = T * R: trojuholník sa najprv otočí okolo svojho stredu a potom posunie doprava.
-   b) M = R * T: trojuholník sa najprv posunie doprava a potom otočí okolo počiatku,
-      preto skončí hore.
-   Dôvod: násobenie matíc nie je komutatívne (T * R != R * T). Rotácia sa vždy deje okolo
-   počiatku [0, 0, 0], takže záleží na tom, či je objekt v čase rotácie v počiatku,
-   alebo už posunutý.
+4. Navyše – Svetlá v lese (scéna 3, kláves F zapína/vypína baterku):
+   10 svetlušiek = bodové svetlá. Každá má transformáciu Translate * Bounce
+   (Bounce = dynamický posun hore-dole podľa sin(čas)), ich pozícia sa v každom
+   snímku vypočíta ako M * [0, 0, 0, 1] a pošle sa do shadera ako pole
+   uniform vec3 lightPositions[10]. Fragment shader v cykle sčíta difúznu zložku
+   všetkých svetiel s útlmom. Baterka = reflektor (spotlight) v pozícii kamery
+   v smere pohľadu (cameraDirection posiela Observer): fragment je osvetlený, ak
+   je uhol medzi smerom pohľadu a smerom k fragmentu menší ako vonkajší uhol
+   kužeľa (15°), medzi vnútorným (8°) a vonkajším uhlom svetlo plynule slabne.
+   Ambient je 0.15, preto je les nočný.
 
-5. Splnené – Návrhový vzor Kompozit: Transformation (Component), Translate, Rotate,
-   DynamicRotate, Scale (Leaf), TransformationComposite (Composite). Composite vynásobí
-   matice svojich potomkov v poradí pridania a môže obsahovať ďalší Composite.
-   Test (CompositeTest) pri spustení vypíše do konzoly výsledky príkladu z prednášky 3:
-   bod A[1, 1] -> [0, 1] pre T * R a [-1, 2] pre R * T.
-
-6. Splnené – Scéna 3 (kláves 3). Stromy (tree.h) a kríky (bushes.h) majú náhodnú pozíciu,
-   otočenie okolo osi y a veľkosť. Všetky objekty zdieľajú jednu rotáciu okolo osi x,
-   ktorá nakloní celý les (skladanie transformácií).
-
-7. Splnené – Scéna 4 (kláves 4). Model loginu DRA0190 vytvorený v Blenderi (skript
-   vygenerovaný AI) sa otáča okolo osi y pomocou DynamicRotate. Normály sú zobrazené
-   ako farba (abs).
-
-8. Splnené – Scéna 5 (kláves 5). Každý model začína v počiatku (v strede Slnka).
-   Slnko: M = R_os * S – zmenší sa a otáča okolo vlastnej osi.
-   Zem:   M = [R_obeh * T] * R_os * S – zmenší sa, otočí okolo vlastnej osi (je ešte
-          v počiatku), posunie sa od Slnka a rotáciou okolo počiatku obieha Slnko.
-   Mesiac: M = [R_obeh * T] * R_mesiac * T_mesiac * R_os * S – rovnaký postup okolo
-          počiatku a potom sa zdieľanou transformáciou [R_obeh * T] (earthOrbit)
-          presunie tam, kde je Zem.
-   Časť [R_obeh * T] je jeden spoločný Composite pre Zem aj Mesiac, preto sa Mesiac
-   vždy pohybuje so Zemou a navyše obieha okolo nej.
-
-Súhrn – DRA0190 (Cvičenie 6 – osvetlenie)
-
-1. Splnené – Štyri shaderProgramy (shaders/lighting_spheres):
-   a) constant.frag – iba ambientná zložka: Ia = 0.1 * farba objektu.
-   b) lambert.frag – ambient + difúzna zložka podľa Lambertovho zákona:
-      Id = max(dot(L, N), 0) * farba.
-   c) phong.frag – ambient + difúzna + zrkadlová zložka s odrazeným vektorom
-      R = reflect(-L, N), Is = max(dot(R, V), 0)^32.
-   d) blinn.frag – ambient + difúzna + zrkadlová zložka cez half-vektor
-      H = normalize(L + V), Is = max(dot(N, H), 0)^32.
-   Osvetlenie sa počíta vo fragment shaderi (Phong shading). Normála sa transformuje
-   maticou transpose(inverse(modelMatrix)). Útlm svetla 1 / (kc + kl*d + kq*d^2).
-   Zrkadlová zložka sa nepočíta, ak je povrch odvrátený od svetla (dot(L, N) < 0).
-   Pozícia kamery sa do shadera posiela cez Observer (Camera -> ShaderProgram).
-
-2. Splnené – Scéna 5 (kláves 5), shadery v shaders/solar_system:
-   a) Slnko používa konštantný shader (ambient 1.0 * farba), preto je rovnomerne
-      viditeľné a nezávislé od smeru svetla.
-   b) Zem používa Phong, Mesiac Blinn-Phong. Bodové svetlo je v strede Slnka (0, 0, 0),
-      planéty majú osvetlenú stranu otočenú k Slnku a odvrátenú tmavú.
-   c) Pridaný model vesmírnej lode (fighter02, zdroj: DOPLNIŤ URL, licencia: DOPLNIŤ),
-      prevedený do spaceship.h Blender skriptom (vygenerovaný AI), farby vrcholov
-      vzorkované z textúry. Loď obieha okolo Zeme a je osvetlená Phongom.
-   Poznámka: vrhnuté tiene sa podľa zadania zatiaľ nepočítajú, preto môže byť Mesiac
-   osvetlený aj keď je „za“ Zemou.
-
-3. Splnené – Scéna 6 (kláves 6): štyri gule okolo bodového svetla v strede (0, 0, 0).
-   Kláves L prepína shadery Constant -> Lambert -> Phong -> Blinn (názov sa vypíše
-   do konzoly). Každá guľa je osvetlená zo strany otočenej k svetlu.
-   a) Pri zmene veľkosti okna sa volá glViewport a kamera dostane nový pomer strán
-      (setAspect -> nová projekčná matica, Observer upozorní shadery). Gule ostávajú
-      guľaté v úzkom vysokom okne (3a) aj v širokom nízkom okne (3b). FOV je vertikálny,
-      preto pri zmene šírky vidno viac alebo menej scény do strán.
-
-4. Splnené – Refaktoring: kamera (Camera, CameraController) a návrhový vzor Observer
-   (Subject, Observer), každá scéna má vlastnú kameru, modely presunuté do models/*.h,
-   shadery rozdelené do priečinkov podľa scén, Model::create s voliteľnými offsetmi
-   pre normálu a farbu, DrawableObject::setShaderProgram na prepínanie shaderov.
-
-5. Navyše – Hodiny (model clock.h z cvičení, bez úprav): sú v lese (scéna 3)
-      a ako samostatná scéna 7. Vo vertex shaderi (shaders/clock/clock.vert) sa
-      podľa farby vrcholu rozpozná ručička (červená = sekundy, zelená = minúty,
-      modrá = hodiny) a otočí sa okolo osi z o uhol podľa systémového času,
-      ktorý scéna v každom snímku posiela do shadera ako uniform (setFloat).
-      Logo je prefarbené na farbu univerzity.
+5. Navyše – Testovacie úlohy z cvičenia 7 (scéna 6, klávesy):
+   K + N – deformované gule (rotácia + neuniformná mierka) a prepínanie normál:
+           normálová matica / modelová matica / bez transformácie (test 1).
+   H + X – guľa medzi svetlom a kamerou, shininess 1, vypnutie kontroly
+           dot(l, n) < 0 -> odlesk presvitá na odvrátenej strane (test 2).
+   P     – kamera pri svetle a FOV 150° -> perspektívne skreslenie (test 4).
+   M     – matica s w = 5 -> objekty 5x menšie po delení w (test 5).
