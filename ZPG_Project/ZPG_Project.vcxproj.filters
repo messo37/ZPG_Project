@@ -109,6 +109,9 @@
     <ClCompile Include="src\rendering\Skybox.cpp">
       <Filter>src\rendering</Filter>
     </ClCompile>
+    <ClCompile Include="src\rendering\Light.cpp">
+      <Filter>src\rendering</Filter>
+    </ClCompile>
     <ClCompile Include="src\rendering\Texture.cpp">
       <Filter>src\rendering</Filter>
     </ClCompile>
@@ -202,6 +205,9 @@
       <Filter>include\rendering</Filter>
     </ClInclude>
     <ClInclude Include="include\rendering\Skybox.h">
+      <Filter>include\rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="include\rendering\Light.h">
       <Filter>include\rendering</Filter>
     </ClInclude>
     <ClInclude Include="include\rendering\Texture.h">

@@ -1,25 +1,44 @@
 #version 330 core
 
-#define FIREFLY_COUNT 10
+#define MAX_LIGHTS 12
+#define POINT_LIGHT 0
+#define DIRECTIONAL_LIGHT 1
+#define SPOT_LIGHT 2
+
+struct Light
+{
+    int type;
+    vec4 position;
+    vec3 direction;
+    vec4 diffuse;
+    vec4 specular;
+    float constantAttenuation;
+    float linearAttenuation;
+    float quadraticAttenuation;
+    float innerCutoff;
+    float outerCutoff;
+};
 
 in vec3 vertexColor;
 in vec3 worldPosition;
 in vec3 worldNormal;
 
-uniform vec3 lightPositions[FIREFLY_COUNT];
-uniform vec3 fireflyColor = vec3(1.0, 0.7, 0.3);
-uniform vec3 flashlightColor = vec3(0.8, 0.85, 1.0);
+uniform Light lights[MAX_LIGHTS];
+uniform int numberOfLights = 0;
+uniform float ambientStrength = 0.15;
 uniform vec3 cameraPosition = vec3(0.0, 0.0, 0.0);
-uniform vec3 cameraDirection = vec3(0.0, 0.0, -1.0);
-uniform int flashlightOn = 1;
-uniform float shininess = 16.0;
 
 out vec4 FragColor;
 
-float calculateAttenuation(float distance, float kc, float kl, float kq)
+// Point light attenuation calculation
+float attenuation(float d, float c, float l, float q)
 {
-    float attenuation = 1.0 / (kc + kl * distance + kq * distance * distance);
-    return clamp(attenuation, 0.0, 1.0);
+    // d = distance from the light to the fragment
+    // c = constant attenuation factor
+    // l = linear attenuation factor
+    // q = quadratic attenuation factor
+    float att = 1.0 / (c + l * d + q * d * d);
+    return clamp(att, 0.0, 1.0);
 }
 
 float calculateDiffuse(vec3 lightDir, vec3 normal)
@@ -35,16 +54,45 @@ float calculateSpecular(vec3 lightDir, vec3 normal, vec3 viewDir)
         return 0.0;
     }
 
+    float shininess = 16.0;
     vec3 reflectDir = reflect(-normalize(lightDir), normalize(normal));
     return pow(max(dot(normalize(viewDir), reflectDir), 0.0), shininess);
 }
 
-float calculateFlashlight(vec3 lightDir)
+float calculateSpotlight(vec3 lightDir, Light light)
 {
-    float innerCutoff = cos(radians(8.0));
-    float outerCutoff = cos(radians(15.0));
-    float theta = dot(normalize(-lightDir), normalize(cameraDirection));
-    return clamp((theta - outerCutoff) / (innerCutoff - outerCutoff), 0.0, 1.0);
+    float alpha = light.outerCutoff;
+    float beta = light.innerCutoff;
+    float dotLF = dot(normalize(-lightDir), normalize(light.direction));
+    float intens = (dotLF - alpha) / (beta - alpha);
+    intens = clamp(intens, 0.0, 1.0);
+    return intens;
+}
+
+vec3 calculateLight(Light light, vec3 objectColor, vec3 viewDir)
+{
+    vec3 lightDir;
+    float att = 1.0;
+
+    if (light.type == DIRECTIONAL_LIGHT)
+    {
+        // Only direction, no position and no attenuation
+        lightDir = -light.direction;
+    }
+    else
+    {
+        lightDir = light.position.xyz - worldPosition;
+        att = attenuation(length(lightDir), light.constantAttenuation, light.linearAttenuation, light.quadraticAttenuation);
+    }
+
+    if (light.type == SPOT_LIGHT)
+    {
+        att *= calculateSpotlight(lightDir, light);
+    }
+
+    float diff = calculateDiffuse(lightDir, worldNormal);
+    float spec = calculateSpecular(lightDir, worldNormal, viewDir);
+    return att * (diff * objectColor * light.diffuse.rgb + spec * light.specular.rgb);
 }
 
 void main()
@@ -52,25 +100,12 @@ void main()
     vec3 objectColor = vertexColor;
     vec3 viewDir = cameraPosition - worldPosition;
 
-    // I = Ia + sum(att * (Id + Is))
-    vec3 color = 0.15 * objectColor;
+    // I = Ia + sum(Id + Is) for all lights
+    vec3 color = ambientStrength * objectColor;
 
-    for (int i = 0; i < FIREFLY_COUNT; i++)
+    for (int i = 0; i < numberOfLights; i++)
     {
-        vec3 lightDir = lightPositions[i] - worldPosition;
-        float attenuation = calculateAttenuation(length(lightDir), 1.0, 3.0, 20.0);
-        float diff = calculateDiffuse(lightDir, worldNormal);
-        float spec = calculateSpecular(lightDir, worldNormal, viewDir);
-        color += attenuation * (diff * objectColor + 0.5 * spec) * fireflyColor;
-    }
-
-    if (flashlightOn == 1)
-    {
-        vec3 lightDir = cameraPosition - worldPosition;
-        float attenuation = calculateAttenuation(length(lightDir), 1.0, 0.1, 0.05);
-        float diff = calculateDiffuse(lightDir, worldNormal);
-        float spec = calculateSpecular(lightDir, worldNormal, viewDir);
-        color += calculateFlashlight(lightDir) * attenuation * (diff * objectColor + 0.5 * spec) * flashlightColor;
+        color += calculateLight(lights[i], objectColor, viewDir);
     }
 
     FragColor = vec4(color, 1.0);

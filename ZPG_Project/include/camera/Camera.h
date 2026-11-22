@@ -1,6 +1,7 @@
 #pragma once
 
 #include <observer/Subject.h>
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat4x4.hpp>
 
@@ -16,6 +17,7 @@ private:
 
     float fov;
     float aspect;
+    glm::vec2 resolution;
     float speed;
 
     void updateTarget();
@@ -27,8 +29,10 @@ public:
     void setSpeed(float speed);
     void setFov(float fov);
     void setAspect(float aspect);
+    void setResolution(int width, int height);
 
     float getFov();
+    glm::vec2 getResolution();
     glm::vec3 getEye();
     glm::vec3 getTarget();
     glm::mat4 getCamera();

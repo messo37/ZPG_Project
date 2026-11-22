@@ -20,11 +20,20 @@ ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader
     camera->setPosition(glm::vec3(3.2f, 1.7f, 7.0f), 98.0f, 220.0f);
     setSkybox(skybox);
 
-    shader->use();
-    shader->setVec3("lightPosition", glm::vec3(0.0f, 2.6f, 4.0f));
-    shader->setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
-    shader->setInt("flashlightOn", flashlightOn);
-    shader->stop();
+    Light ceilingLight(POINT_LIGHT, glm::vec4(1.0f, 1.0f, 1.0f, 1.0f), glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));
+    ceilingLight.position = glm::vec4(0.0f, 2.6f, 4.0f, 1.0f);
+    ceilingLight.setAttenuation(1.0f, 0.02f, 0.002f);
+    lights.push_back(ceilingLight);
+
+    Light sun(DIRECTIONAL_LIGHT, glm::vec4(0.25f, 0.25f, 0.2f, 1.0f), glm::vec4(0.075f, 0.075f, 0.06f, 1.0f));
+    sun.direction = glm::vec3(-0.5f, -0.8f, -0.3f);
+    lights.push_back(sun);
+
+    // Flashlight is the last light
+    Light flashlight(SPOT_LIGHT, glm::vec4(0.8f, 0.85f, 1.0f, 1.0f), glm::vec4(0.24f, 0.255f, 0.3f, 1.0f));
+    flashlight.setAttenuation(1.0f, 0.09f, 0.032f);
+    flashlight.setCone(10.0f, 18.0f);
+    lights.push_back(flashlight);
 
     Model* classroom = loadModel("resources/models/eb408/eb408.obj");
     Model* door = loadModel("resources/models/eb408/door.obj");
@@ -34,7 +43,7 @@ ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader
     Model* books = loadModel("resources/models/furniture/books.obj");
     Model* plant = loadModel("resources/models/furniture/pottedPlant.obj");
     Model* trashcan = loadModel("resources/models/furniture/trashcan.obj");
-    Model* lamp = loadModel("resources/models/furniture/lampSquareCeiling.obj");
+    //Model* lamp = loadModel("resources/models/furniture/lampSquareCeiling.obj");
     table = loadModel("resources/models/eb408/table.obj");
     chair = loadModel("resources/models/eb408/chair.obj");
     screen = loadModel("resources/models/furniture/computerScreen.obj");
@@ -73,17 +82,17 @@ ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader
 
     std::shared_ptr<TransformationComposite> room = std::make_shared<TransformationComposite>();
     room->add(std::make_shared<Scale>(2.0f));
-    addFurniture(plant, room, 1.8f, 0.0f, 3.65f, 0.0f);
+    addFurniture(plant, room, 1.72f, 0.0f, 3.65f, 0.0f);
     addFurniture(trashcan, room, -0.5f, 0.0f, 3.65f, 0.0f);
     addFurniture(bookcase, room, 1.2f, 0.0f, 3.75f, 180.0f);
     addFurniture(books, room, 1.3f, 0.13f, 3.72f, 180.0f);
     addFurniture(books, room, 1.45f, 0.37f, 3.72f, 180.0f);
     addFurniture(books, room, 1.25f, 0.61f, 3.72f, 180.0f);
-    for (int i = 0; i < 3; i++)
-    {
-        addFurniture(lamp, room, -1.0f + i * 1.0f, 1.31f, 1.0f, 0.0f);
-        addFurniture(lamp, room, -1.0f + i * 1.0f, 1.31f, 2.6f, 0.0f);
-    }
+    //for (int i = 0; i < 3; i++)
+    //{
+    //    addFurniture(lamp, room, -1.0f + i * 1.0f, 1.31f, 1.0f, 0.0f);
+    //    addFurniture(lamp, room, -1.0f + i * 1.0f, 1.31f, 2.6f, 0.0f);
+    //}
 
     std::shared_ptr<TransformationComposite> shrekTransformation = std::make_shared<TransformationComposite>();
     shrekTransformation->add(std::make_shared<Translate>(-3.0f, 0.0f, 4.2f));
@@ -168,11 +177,30 @@ void ClassroomScene::draw()
     time_t now = time(NULL);
     tm* localTime = localtime(&now);
 
-    clockShader->use();
-    clockShader->setFloat("hours", (float)(localTime->tm_hour % 12));
-    clockShader->setFloat("minutes", (float)localTime->tm_min);
-    clockShader->setFloat("seconds", (float)localTime->tm_sec);
+    clockShader->setShaderProgram();
+    clockShader->send("hours", (float)(localTime->tm_hour % 12));
+    clockShader->send("minutes", (float)localTime->tm_min);
+    clockShader->send("seconds", (float)localTime->tm_sec);
     clockShader->stop();
+
+    Light& flashlight = lights[lights.size() - 1];
+    flashlight.position = glm::vec4(camera->getEye(), 1.0f);
+    flashlight.direction = camera->getTarget();
+
+    int numberOfLights = (int)lights.size();
+    if (flashlightOn == 0)
+    {
+        numberOfLights--;
+    }
+
+    shader->setShaderProgram();
+    for (int i = 0; i < numberOfLights; i++)
+    {
+        lights[i].send(shader, i);
+    }
+    shader->send("numberOfLights", numberOfLights);
+    shader->send("ambientStrength", flashlightOn == 1 ? 0.03f : 0.2f);
+    shader->stop();
 
     Scene::draw();
 }
@@ -183,11 +211,21 @@ void ClassroomScene::onKey(int key)
     {
         flashlightOn = 1 - flashlightOn;
 
-        // Flashlight on = night (ceiling light dimmed)
-        shader->use();
-        shader->setInt("flashlightOn", flashlightOn);
-        shader->setVec3("lightColor", flashlightOn == 1 ? glm::vec3(0.1f, 0.1f, 0.15f) : glm::vec3(1.0f, 1.0f, 1.0f));
-        shader->stop();
+        // Flashlight on = night (ceiling light dimmed, sun -> moon)
+        if (flashlightOn == 1)
+        {
+            lights[0].diffuse = glm::vec4(0.1f, 0.1f, 0.15f, 1.0f);
+            lights[0].specular = glm::vec4(0.03f, 0.03f, 0.045f, 1.0f);
+            lights[1].diffuse = glm::vec4(0.03f, 0.03f, 0.08f, 1.0f);
+            lights[1].specular = glm::vec4(0.01f, 0.01f, 0.024f, 1.0f);
+        }
+        else
+        {
+            lights[0].diffuse = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+            lights[0].specular = glm::vec4(0.3f, 0.3f, 0.3f, 1.0f);
+            lights[1].diffuse = glm::vec4(0.25f, 0.25f, 0.2f, 1.0f);
+            lights[1].specular = glm::vec4(0.075f, 0.075f, 0.06f, 1.0f);
+        }
 
         printf("Classroom: flashlight %s\n", flashlightOn == 1 ? "on (night)" : "off (day)");
     }

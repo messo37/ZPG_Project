@@ -82,7 +82,7 @@ public:
     Application();
     ~Application();
 
-    void initialize();
+    void initialization();
     void createShaders();
     void createModels();
     void createTextures();

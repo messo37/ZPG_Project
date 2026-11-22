@@ -1,6 +1,7 @@
 #pragma once
 
 #include <scenes/Scene.h>
+#include <rendering/Light.h>
 #include <transformations/Transformation.h>
 #include <memory>
 #include <vector>
@@ -11,6 +12,7 @@ private:
     ShaderProgram* shader;
     ShaderProgram* clockShader;
     int flashlightOn;
+    std::vector<Light> lights;
 
     std::vector<Model*> models;
     std::vector<Texture*> textures;

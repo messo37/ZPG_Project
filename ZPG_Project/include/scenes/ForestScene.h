@@ -1,6 +1,7 @@
 #pragma once
 
 #include <scenes/Scene.h>
+#include <rendering/Light.h>
 #include <transformations/Transformation.h>
 #include <memory>
 #include <vector>
@@ -11,6 +12,7 @@ private:
     ShaderProgram* clockShader;
     std::vector<ShaderProgram*> litShaders;
     std::vector<std::shared_ptr<Transformation>> fireflies;
+    std::vector<Light> lights;
     int flashlightOn;
 
 public:

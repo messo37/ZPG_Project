@@ -31,6 +31,7 @@
     <ClCompile Include="src\rendering\ShaderProgram.cpp" />
     <ClCompile Include="src\rendering\Skybox.cpp" />
     <ClCompile Include="src\rendering\Texture.cpp" />
+    <ClCompile Include="src\rendering\Light.cpp" />
     <ClCompile Include="src\scenes\ClassroomScene.cpp" />
     <ClCompile Include="src\scenes\ClockScene.cpp" />
     <ClCompile Include="src\scenes\ForestScene.cpp" />
@@ -64,6 +65,7 @@
     <ClInclude Include="include\rendering\ShaderProgram.h" />
     <ClInclude Include="include\rendering\Skybox.h" />
     <ClInclude Include="include\rendering\Texture.h" />
+    <ClInclude Include="include\rendering\Light.h" />
     <ClInclude Include="include\scenes\ClassroomScene.h" />
     <ClInclude Include="include\scenes\ClockScene.h" />
     <ClInclude Include="include\scenes\ForestScene.h" />

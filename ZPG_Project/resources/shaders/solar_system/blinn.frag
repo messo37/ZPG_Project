@@ -9,13 +9,15 @@ uniform vec3 cameraPosition = vec3(0.0, 0.0, 0.0);
 
 out vec4 FragColor;
 
-float calculateAttenuation(float distance)
+// Point light attenuation calculation
+float attenuation(float d, float c, float l, float q)
 {
-    float kc = 1.0;
-    float kl = 0.1;
-    float kq = 0.01;
-    float attenuation = 1.0 / (kc + kl * distance + kq * distance * distance);
-    return clamp(attenuation, 0.0, 1.0);
+    // d = distance from the light to the fragment
+    // c = constant attenuation factor
+    // l = linear attenuation factor
+    // q = quadratic attenuation factor
+    float att = 1.0 / (c + l * d + q * d * d);
+    return clamp(att, 0.0, 1.0);
 }
 
 float calculateDiffuse(vec3 lightDir, vec3 normal)
@@ -45,11 +47,11 @@ void main()
     vec3 ambient = 0.1 * objectColor;
     vec3 lightColor = vec3(1.0, 1.0, 1.0);
 
-    float attenuation = calculateAttenuation(length(lightDir));
+    float att = attenuation(length(lightDir), 1.0, 0.1, 0.01);
     float diff = calculateDiffuse(lightDir, worldNormal);
     float spec = calculateSpecular(lightDir, worldNormal, viewDir);
 
     // I = Ia + Id + Is
-    vec3 color = ambient + attenuation * (diff * objectColor + spec * lightColor);
+    vec3 color = ambient + att * (diff * objectColor + spec * lightColor);
     FragColor = vec4(color, 1.0);
 }

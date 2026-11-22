@@ -34,11 +34,11 @@ void Scene::addObject(DrawableObject* object)
     {
         if (findObject(id) == nullptr)
         {
-            object->setId(id);
+            object->setID(id);
             break;
         }
     }
-    if (object->getId() == 0)
+    if (object->getID() == 0)
     {
         printf("Warning: no free ID, object cannot be selected\n");
     }
@@ -63,6 +63,7 @@ void Scene::removeObject(DrawableObject* object)
         if (movingObjects[i] == object)
         {
             movingObjects.erase(movingObjects.begin() + i);
+            movements.erase(movements.begin() + i);
             break;
         }
     }
@@ -83,7 +84,7 @@ DrawableObject* Scene::findObject(int id)
 
     for (DrawableObject* object : objects)
     {
-        if (object->getId() == id)
+        if (object->getID() == id)
         {
             return object;
         }
@@ -110,6 +111,11 @@ Camera* Scene::getCamera()
 
 void Scene::draw()
 {
+    for (std::shared_ptr<LineMovement> movement : movements)
+    {
+        movement->update();
+    }
+
     if (skybox != nullptr)
     {
         glStencilFunc(GL_ALWAYS, 0, 0xFF);
@@ -118,7 +124,7 @@ void Scene::draw()
 
     for (DrawableObject* object : objects)
     {
-        glStencilFunc(GL_ALWAYS, object->getId(), 0xFF);
+        glStencilFunc(GL_ALWAYS, object->getID(), 0xFF);
         object->draw();
     }
 
@@ -139,7 +145,7 @@ void Scene::onKey(int key)
     }
     else if (key == GLFW_KEY_DELETE && selectedObject != nullptr)
     {
-        printf("Deleted object with ID %d\n", selectedObject->getId());
+        printf("Deleted object with ID %d\n", selectedObject->getID());
         removeObject(selectedObject);
     }
 }
@@ -208,7 +214,7 @@ void Scene::insertCopy(glm::vec3 position)
 
     DrawableObject* object = selectedObject->createCopy(transformation);
     addObject(object);
-    printf("Copy of object %d inserted with ID %d at [%f, %f, %f]\n", selectedObject->getId(), object->getId(), position.x, position.y, position.z);
+    printf("Copy of object %d inserted with ID %d at [%f, %f, %f]\n", selectedObject->getID(), object->getID(), position.x, position.y, position.z);
 }
 
 void Scene::insertMovingCopy(glm::vec3 start, glm::vec3 end)
@@ -216,14 +222,17 @@ void Scene::insertMovingCopy(glm::vec3 start, glm::vec3 end)
     glm::mat4 matrix = selectedObject->getMatrix();
     matrix[3] = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
 
+    std::shared_ptr<LineMovement> movement = std::make_shared<LineMovement>(start, end, 0.01f);
+
     std::shared_ptr<TransformationComposite> transformation = std::make_shared<TransformationComposite>();
-    transformation->add(std::make_shared<LineMovement>(start, end, 0.5f));
+    transformation->add(movement);
     transformation->add(std::make_shared<MatrixTransformation>(matrix));
 
     DrawableObject* object = selectedObject->createCopy(transformation);
     addObject(object);
     movingObjects.push_back(object);
-    printf("Moving copy of object %d inserted with ID %d\n", selectedObject->getId(), object->getId());
+    movements.push_back(movement);
+    printf("Moving copy of object %d inserted with ID %d\n", selectedObject->getID(), object->getID());
 }
 
 bool Scene::isMoving(DrawableObject* object)

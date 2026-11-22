@@ -27,4 +27,17 @@ TexturedScene::TexturedScene(Model* plain, Model* shrek, Model* fiona, Model* to
     fionaTransformation->add(std::make_shared<Translate>(2.2f, 0.0f, 0.5f));
     fionaTransformation->add(std::make_shared<DynamicRotate>(30.0f, 0.0f, 1.0f, 0.0f));
     addObject(new DrawableObject(fiona, textureShader, fionaTransformation, fionaTexture));
+
+    Light lamp(POINT_LIGHT, glm::vec4(1.0f, 1.0f, 1.0f, 1.0f), glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));
+    lamp.position = glm::vec4(0.0f, 6.0f, 6.0f, 1.0f);
+    lamp.setAttenuation(1.0f, 0.02f, 0.002f);
+
+    Light sun(DIRECTIONAL_LIGHT, glm::vec4(0.3f, 0.3f, 0.25f, 1.0f), glm::vec4(0.09f, 0.09f, 0.075f, 1.0f));
+    sun.direction = glm::vec3(-0.3f, -1.0f, -0.5f);
+
+    textureShader->setShaderProgram();
+    lamp.send(textureShader, 0);
+    sun.send(textureShader, 1);
+    textureShader->send("numberOfLights", 2);
+    textureShader->stop();
 }

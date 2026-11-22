@@ -19,10 +19,10 @@ void ClockScene::draw()
     time_t now = time(NULL);
     tm* localTime = localtime(&now);
 
-    clockShader->use();
-    clockShader->setFloat("hours", (float)(localTime->tm_hour % 12));
-    clockShader->setFloat("minutes", (float)localTime->tm_min);
-    clockShader->setFloat("seconds", (float)localTime->tm_sec);
+    clockShader->setShaderProgram();
+    clockShader->send("hours", (float)(localTime->tm_hour % 12));
+    clockShader->send("minutes", (float)localTime->tm_min);
+    clockShader->send("seconds", (float)localTime->tm_sec);
     clockShader->stop();
 
     Scene::draw();

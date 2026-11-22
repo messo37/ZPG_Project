@@ -6,7 +6,7 @@ Ovládanie (funguje vo všetkých scénach, hlavne les = scéna 3, učebňa EB40
   DELETE = zmazanie vybraného objektu
 
 1. Splnené – Picking (identifikácia objektov):
-   a) DrawableObject má celočíselné ID (getId/setId). Scene::addObject priradí
+   a) DrawableObject má celočíselné ID (getID/setID, ako objekt->getID() v prednáške 8). Scene::addObject priradí
       objektu najmenšie voľné ID 1..255 (stencil buffer má 8 bitov), 0 = pozadie
       (skybox). Po zmazaní objektu sa jeho ID môže znovu použiť.
    b) Pri inicializácii: glEnable(GL_STENCIL_TEST) a glStencilOp(GL_KEEP,
@@ -36,8 +36,9 @@ Ovládanie (funguje vo všetkých scénach, hlavne les = scéna 3, učebňa EB40
    a) Režim "moving copy": prvý klik = bod A, druhý klik = bod B. Vloží sa
       kópia vybraného objektu, ktorá sa pohybuje po úsečke AB. Transformácia
       LineMovement počíta parametrické vyjadrenie priamky
-      p(t) = A + t * (B - A), t z <0, 1>; t rastie s časom (glfwGetTime)
-      a na konci sa vracia (0 -> 1 -> 0), takže model jazdí tam a späť.
+      P(t) = A + (B - A) * t, t z <0, 1> (prednáška 9). Scene::draw v každom
+      snímku volá update(): t += delta a pri t >= 1 alebo t <= 0 sa delta
+      otočí (delta *= -1), takže model jazdí tam a späť.
    b) V režime select klik na pohybujúci sa model tento model zmaže
       (ID sa porovná so zoznamom pohybujúcich sa objektov).
    c) Kláves I prepína režim select / insert copy / moving copy.
@@ -45,3 +46,41 @@ Ovládanie (funguje vo všetkých scénach, hlavne les = scéna 3, učebňa EB40
       a tiež vo všetkých ostatných scénach – celé je to v triede Scene,
       ktorú dedia všetky scény (scény s vlastnými klávesmi posielajú ostatné
       klávesy ďalej do Scene::onKey).
+   Screenshoty: 1a, 1b, 2a – les (scéna 3); 2b, 3a, 3bc – učebňa EB408
+   (scéna 9), čo zároveň dokladá bod 3d.
+
+4. Navyše – Typy svetiel (podľa prednášky 9):
+   Trieda Light (type, vec4 position, direction, vec4 diffuse, vec4 specular,
+   útlm kc/kl/kq, uhly kužeľa) a metóda send(shader, index) posiela hodnoty
+   do shadera cez shader->send("lights[0].position", ...) ako na cvičení 10.
+   V shaderi je struct Light,
+   pole uniform Light lights[MAX_LIGHTS] a uniform int numberOfLights.
+   Funkcia calculateLight počíta pre každé svetlo Phong (Id + Is):
+     - bodové (POINT_LIGHT): smer = poloha svetla - fragment, útlm
+       1 / (kc + kl*d + kq*d^2),
+     - smerové (DIRECTIONAL_LIGHT): len smer (slnko/mesiac), bez útlmu,
+     - reflektor (SPOT_LIGHT): bodové svetlo + kužeľ s neostrým okrajom
+       clamp((cos theta - cos vonkajší) / (cos vnútorný - cos vonkajší), 0, 1).
+   I = Ia + suma(Id + Is) cez všetky svetlá.
+   Les: 10 svetlušiek (bodové, teplá farba), mesiac (smerové), baterka
+   (reflektor z pozície kamery v smere pohľadu, kláves F).
+   Učebňa: stropné svetlo (bodové), slnko cez okno (smerové), baterka
+   (kláves F = noc: stropné svetlo stlmené, slnko -> mesiac).
+   Scéna 8: lampa (bodové) + slnko (smerové).
+   Steny učebne majú normály dovnútra – pri svetle zvonka je dot(n, l) < 0,
+   preto je model zvonka neosvetlený.
+
+5. Úpravy podľa zadaní cvičení a prednášok:
+   - Les (scéna 3) má 80 stromov a 60 kríkov (cvičenie 5: min. 74 stromov),
+     zem je väčšia (6 x 4), 10 svetlušiek je rozmiestnených po celom lese.
+     Spolu cca 152 objektov, takže na vkladanie ostáva ~100 voľných ID.
+   - Názvy podľa cvičení a prednášok: Application::initialization(),
+     ShaderProgram::setShaderProgram(), uniformy cez shader->send(name, value)
+     (preťažené pre int, float, vec3, vec4, mat3, mat4), textúrovacie
+     súradnice uv a sampler textureUnitID (cvičenie 8), getID() (cvičenie 9),
+     camera->getResolution() pri výpočte newy a viewPort (cvičenie 9),
+     attenuation(d, c, l, q) (cvičenie 7), dotLF / alpha / beta / intens
+     (prednáška 9), P(t) = A + (B - A) * t s t += delta (prednáška 9).
+
+Poznámka: Časť kódu vznikla s pomocou AI (Claude). Kód pre glReadPixels
+a glm::unProject vychádza z ukážky z prednášky.

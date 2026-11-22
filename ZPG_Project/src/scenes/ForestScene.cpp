@@ -31,40 +31,41 @@ ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, Model* clock, 
 
     srand((unsigned int)time(NULL));
 
-    camera->setPosition(glm::vec3(0.0f, 0.0f, 1.8f), 100.0f, 270.0f);
+    camera->setPosition(glm::vec3(0.0f, 0.1f, 3.0f), 100.0f, 270.0f);
 
     std::shared_ptr<TransformationComposite> groundTransformation = std::make_shared<TransformationComposite>();
     groundTransformation->add(std::make_shared<Translate>(0.0f, -0.7f, 0.0f));
-    groundTransformation->add(std::make_shared<Scale>(0.95f, 1.0f, 0.6f));
+    groundTransformation->add(std::make_shared<Scale>(3.0f, 1.0f, 2.0f));
     addObject(new DrawableObject(ground, groundShader, groundTransformation));
 
-    for (int i = 0; i < 12; i++)
+    // Forest has at least 74 trees (lecture)
+    for (int i = 0; i < 80; i++)
     {
         std::shared_ptr<TransformationComposite> transformation = std::make_shared<TransformationComposite>();
-        transformation->add(std::make_shared<Translate>(randomFloat(-0.85f, 0.85f), -0.7f, randomFloat(-0.5f, 0.5f)));
+        transformation->add(std::make_shared<Translate>(randomFloat(-2.8f, 2.8f), -0.7f, randomFloat(-1.8f, 1.8f)));
         transformation->add(std::make_shared<Rotate>(randomFloat(0.0f, 360.0f), 0.0f, 1.0f, 0.0f));
         transformation->add(std::make_shared<Scale>(randomFloat(0.05f, 0.09f)));
         addObject(new DrawableObject(tree, treeShader, transformation));
     }
 
-    for (int i = 0; i < 30; i++)
+    for (int i = 0; i < 60; i++)
     {
         std::shared_ptr<TransformationComposite> transformation = std::make_shared<TransformationComposite>();
-        transformation->add(std::make_shared<Translate>(randomFloat(-0.9f, 0.9f), -0.7f, randomFloat(-0.55f, 0.55f)));
+        transformation->add(std::make_shared<Translate>(randomFloat(-2.9f, 2.9f), -0.7f, randomFloat(-1.9f, 1.9f)));
         transformation->add(std::make_shared<Rotate>(randomFloat(0.0f, 360.0f), 0.0f, 1.0f, 0.0f));
         transformation->add(std::make_shared<Scale>(randomFloat(0.15f, 0.3f)));
         addObject(new DrawableObject(bush, bushShader, transformation));
     }
 
     std::shared_ptr<TransformationComposite> clockTransformation = std::make_shared<TransformationComposite>();
-    clockTransformation->add(std::make_shared<Translate>(0.0f, 0.3f, -0.55f));
-    clockTransformation->add(std::make_shared<Scale>(0.3f, 0.3f, -0.3f));
+    clockTransformation->add(std::make_shared<Translate>(0.0f, 0.4f, -2.1f));
+    clockTransformation->add(std::make_shared<Scale>(0.4f, 0.4f, -0.4f));
     addObject(new DrawableObject(clock, clockShader, clockTransformation));
 
     for (int i = 0; i < 10; i++)
     {
         std::shared_ptr<TransformationComposite> transformation = std::make_shared<TransformationComposite>();
-        transformation->add(std::make_shared<Translate>(randomFloat(-0.8f, 0.8f), randomFloat(-0.55f, -0.3f), randomFloat(-0.5f, 0.5f)));
+        transformation->add(std::make_shared<Translate>(randomFloat(-2.6f, 2.6f), randomFloat(-0.55f, -0.3f), randomFloat(-1.7f, 1.7f)));
         transformation->add(std::make_shared<Bounce>(0.05f, randomFloat(60.0f, 120.0f), randomFloat(0.0f, 360.0f)));
         fireflies.push_back(transformation);
 
@@ -72,7 +73,21 @@ ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, Model* clock, 
         fireflyTransformation->add(transformation);
         fireflyTransformation->add(std::make_shared<Scale>(0.012f));
         addObject(new DrawableObject(sphere, fireflyShader, fireflyTransformation));
+
+        Light firefly(POINT_LIGHT, glm::vec4(1.0f, 0.7f, 0.3f, 1.0f), glm::vec4(0.5f, 0.35f, 0.15f, 1.0f));
+        firefly.setAttenuation(1.0f, 3.0f, 20.0f);
+        lights.push_back(firefly);
     }
+
+    Light moon(DIRECTIONAL_LIGHT, glm::vec4(0.1f, 0.1f, 0.2f, 1.0f), glm::vec4(0.05f, 0.05f, 0.1f, 1.0f));
+    moon.direction = glm::vec3(0.3f, -1.0f, -0.4f);
+    lights.push_back(moon);
+
+    // Flashlight is the last light
+    Light flashlight(SPOT_LIGHT, glm::vec4(0.8f, 0.85f, 1.0f, 1.0f), glm::vec4(0.4f, 0.425f, 0.5f, 1.0f));
+    flashlight.setAttenuation(1.0f, 0.1f, 0.05f);
+    flashlight.setCone(8.0f, 15.0f);
+    lights.push_back(flashlight);
 }
 
 void ForestScene::draw()
@@ -80,22 +95,35 @@ void ForestScene::draw()
     time_t now = time(NULL);
     tm* localTime = localtime(&now);
 
-    clockShader->use();
-    clockShader->setFloat("hours", (float)(localTime->tm_hour % 12));
-    clockShader->setFloat("minutes", (float)localTime->tm_min);
-    clockShader->setFloat("seconds", (float)localTime->tm_sec);
+    clockShader->setShaderProgram();
+    clockShader->send("hours", (float)(localTime->tm_hour % 12));
+    clockShader->send("minutes", (float)localTime->tm_min);
+    clockShader->send("seconds", (float)localTime->tm_sec);
     clockShader->stop();
+
+    for (int i = 0; i < (int)fireflies.size(); i++)
+    {
+        lights[i].position = fireflies[i]->getMatrix() * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+    }
+
+    Light& flashlight = lights[lights.size() - 1];
+    flashlight.position = glm::vec4(camera->getEye(), 1.0f);
+    flashlight.direction = camera->getTarget();
+
+    int numberOfLights = (int)lights.size();
+    if (flashlightOn == 0)
+    {
+        numberOfLights--;
+    }
 
     for (ShaderProgram* shader : litShaders)
     {
-        shader->use();
-        for (int i = 0; i < (int)fireflies.size(); i++)
+        shader->setShaderProgram();
+        for (int i = 0; i < numberOfLights; i++)
         {
-            glm::vec3 position = glm::vec3(fireflies[i]->getMatrix() * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
-            std::string name = "lightPositions[" + std::to_string(i) + "]";
-            shader->setVec3(name.c_str(), position);
+            lights[i].send(shader, i);
         }
-        shader->setInt("flashlightOn", flashlightOn);
+        shader->send("numberOfLights", numberOfLights);
         shader->stop();
     }
 

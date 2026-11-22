@@ -16,9 +16,9 @@ ShaderProgram* Skybox::getShaderProgram()
 void Skybox::draw()
 {
     glDepthMask(GL_FALSE);
-    shaderProgram->use();
+    shaderProgram->setShaderProgram();
     cubeMap->bind();
-    shaderProgram->setInt("skybox", cubeMap->getUnit());
+    shaderProgram->send("skybox", cubeMap->getUnit());
     model->draw();
     shaderProgram->stop();
     glDepthMask(GL_TRUE);

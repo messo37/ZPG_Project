@@ -8,6 +8,7 @@ Camera::Camera()
     up = glm::vec3(0.0f, 1.0f, 0.0f);
     fov = 60.0f;
     aspect = 1.0f;
+    resolution = glm::vec2(1.0f, 1.0f);
     speed = 1.5f;
     setPosition(glm::vec3(0.0f, 0.0f, 2.0f), 90.0f, 270.0f);
 }
@@ -46,6 +47,17 @@ void Camera::setAspect(float aspect)
 {
     this->aspect = aspect;
     notifyAll();
+}
+
+void Camera::setResolution(int width, int height)
+{
+    resolution = glm::vec2((float)width, (float)height);
+    setAspect((float)width / (float)height);
+}
+
+glm::vec2 Camera::getResolution()
+{
+    return resolution;
 }
 
 float Camera::getFov()

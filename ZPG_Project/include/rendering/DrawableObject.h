@@ -20,10 +20,10 @@ public:
 
     ShaderProgram* getShaderProgram();
     void setShaderProgram(ShaderProgram* shaderProgram);
-    int getId();
+    int getID();
     glm::mat4 getMatrix();
     DrawableObject* createCopy(std::shared_ptr<Transformation> transformation);
-    void setId(int id);
+    void setID(int id);
     void draw();
     void drawOutline(ShaderProgram* outlineShader);
 };

@@ -43,13 +43,13 @@ ShaderProgram::~ShaderProgram()
     }
 }
 
-void ShaderProgram::use()
+void ShaderProgram::setShaderProgram()
 {
     glUseProgram(programID);
-    setMatrix("viewMatrix", viewMatrix);
-    setMatrix("projectionMatrix", projectionMatrix);
-    setVec3("cameraPosition", cameraPosition);
-    setVec3("cameraDirection", cameraDirection);
+    send("viewMatrix", viewMatrix);
+    send("projectionMatrix", projectionMatrix);
+    send("cameraPosition", cameraPosition);
+    send("cameraDirection", cameraDirection);
 }
 
 void ShaderProgram::stop()
@@ -57,7 +57,7 @@ void ShaderProgram::stop()
     glUseProgram(0);
 }
 
-void ShaderProgram::setMatrix(const char* name, const glm::mat4& matrix)
+void ShaderProgram::send(const char* name, const glm::mat4& matrix)
 {
     GLint location = glGetUniformLocation(programID, name);
     if (location == -1)
@@ -69,7 +69,7 @@ void ShaderProgram::setMatrix(const char* name, const glm::mat4& matrix)
     glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
 }
 
-void ShaderProgram::setMatrix3(const char* name, const glm::mat3& matrix)
+void ShaderProgram::send(const char* name, const glm::mat3& matrix)
 {
     GLint location = glGetUniformLocation(programID, name);
     if (location == -1)
@@ -79,7 +79,17 @@ void ShaderProgram::setMatrix3(const char* name, const glm::mat3& matrix)
     glUniformMatrix3fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
 }
 
-void ShaderProgram::setVec3(const char* name, const glm::vec3& vector)
+void ShaderProgram::send(const char* name, const glm::vec4& vector)
+{
+    GLint location = glGetUniformLocation(programID, name);
+    if (location == -1)
+    {
+        return;
+    }
+    glUniform4fv(location, 1, glm::value_ptr(vector));
+}
+
+void ShaderProgram::send(const char* name, const glm::vec3& vector)
 {
     GLint location = glGetUniformLocation(programID, name);
     if (location == -1)
@@ -89,7 +99,7 @@ void ShaderProgram::setVec3(const char* name, const glm::vec3& vector)
     glUniform3fv(location, 1, glm::value_ptr(vector));
 }
 
-void ShaderProgram::setFloat(const char* name, float value)
+void ShaderProgram::send(const char* name, float value)
 {
     GLint location = glGetUniformLocation(programID, name);
     if (location == -1)
@@ -99,7 +109,7 @@ void ShaderProgram::setFloat(const char* name, float value)
     glUniform1f(location, value);
 }
 
-void ShaderProgram::setInt(const char* name, int value)
+void ShaderProgram::send(const char* name, int value)
 {
     GLint location = glGetUniformLocation(programID, name);
     if (location == -1)

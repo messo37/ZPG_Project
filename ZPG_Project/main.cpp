@@ -8,7 +8,7 @@ int main(void)
     runCompositeTest();
 
     Application app;
-    app.initialize();
+    app.initialization(); //OpenGL initialization
 
     app.createShaders();
     app.createModels();

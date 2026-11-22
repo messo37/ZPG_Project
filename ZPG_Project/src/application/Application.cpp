@@ -172,7 +172,7 @@ Application::~Application()
     glfwTerminate();
 }
 
-void Application::initialize()
+void Application::initialization()
 {
     glfwSetErrorCallback(error_callback);
 
@@ -355,12 +355,14 @@ void Application::onKey(int key)
 
 void Application::onClick(double xpos, double ypos)
 {
+    Camera* camera = scenes[currentScene]->getCamera();
+
     // Window coordinates -> framebuffer pixels
     int windowWidth, windowHeight;
     glfwGetWindowSize(window, &windowWidth, &windowHeight);
-    GLint x = (GLint)(xpos * width / windowWidth);
-    GLint y = (GLint)(ypos * height / windowHeight);
-    int newy = height - y;
+    GLint x = (GLint)(xpos * camera->getResolution().x / windowWidth);
+    GLint y = (GLint)(ypos * camera->getResolution().y / windowHeight);
+    int newy = (int)camera->getResolution().y - y;
 
     GLbyte color[4];
     GLfloat depth;
@@ -374,11 +376,10 @@ void Application::onClick(double xpos, double ypos)
         x, y, color[0], color[1], color[2], color[3], depth, index);
 
     // Screen space -> world space
-    Camera* camera = scenes[currentScene]->getCamera();
     glm::vec3 screenX = glm::vec3(x, newy, depth);
     glm::mat4 view = camera->getCamera();
     glm::mat4 projection = camera->getProjection();
-    glm::vec4 viewPort = glm::vec4(0, 0, width, height);
+    glm::vec4 viewPort = glm::vec4(0, 0, camera->getResolution().x, camera->getResolution().y);
     glm::vec3 pos = glm::unProject(screenX, view, projection, viewPort);
 
     printf("unProject [%f, %f, %f]\n", pos.x, pos.y, pos.z);
@@ -391,7 +392,7 @@ void Application::setScene(int index)
     currentScene = index;
     if (height > 0)
     {
-        scenes[currentScene]->getCamera()->setAspect((float)width / (float)height);
+        scenes[currentScene]->getCamera()->setResolution(width, height);
     }
 }
 
@@ -403,7 +404,7 @@ void Application::onResize(int width, int height)
 
     if (height > 0)
     {
-        scenes[currentScene]->getCamera()->setAspect((float)width / (float)height);
+        scenes[currentScene]->getCamera()->setResolution(width, height);
     }
 }
 

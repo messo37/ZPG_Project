@@ -1,6 +1,7 @@
 #pragma once
 
 #include <scenes/Scene.h>
+#include <rendering/Light.h>
 
 class TexturedScene : public Scene
 {

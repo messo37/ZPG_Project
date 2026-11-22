@@ -95,10 +95,10 @@ void LightingSpheresScene::updateUniforms()
 {
     for (int i = 0; i < 4; i++)
     {
-        shaders[i]->use();
-        shaders[i]->setInt("normalMode", normalMode);
-        shaders[i]->setInt("specularCheck", specularCheck);
-        shaders[i]->setFloat("shininess", shininess);
+        shaders[i]->setShaderProgram();
+        shaders[i]->send("normalMode", normalMode);
+        shaders[i]->send("specularCheck", specularCheck);
+        shaders[i]->send("shininess", shininess);
         shaders[i]->stop();
     }
 }
@@ -112,10 +112,10 @@ void LightingSpheresScene::setAttenuation(int mode)
     attenuationMode = mode;
     for (int i = 0; i < 4; i++)
     {
-        shaders[i]->use();
-        shaders[i]->setFloat("constantAttenuation", c[mode]);
-        shaders[i]->setFloat("linearAttenuation", l[mode]);
-        shaders[i]->setFloat("quadraticAttenuation", q[mode]);
+        shaders[i]->setShaderProgram();
+        shaders[i]->send("constantAttenuation", c[mode]);
+        shaders[i]->send("linearAttenuation", l[mode]);
+        shaders[i]->send("quadraticAttenuation", q[mode]);
         shaders[i]->stop();
     }
     printf("Attenuation: 1 / (%.2f + %.2f * d + %.3f * d^2)\n", c[mode], l[mode], q[mode]);
