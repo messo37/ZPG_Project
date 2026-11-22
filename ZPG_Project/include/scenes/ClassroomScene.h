@@ -10,6 +10,7 @@ class ClassroomScene : public Scene
 private:
     ShaderProgram* shader;
     ShaderProgram* clockShader;
+    int flashlightOn;
 
     std::vector<Model*> models;
     std::vector<Texture*> textures;
@@ -36,4 +37,5 @@ public:
     ~ClassroomScene();
 
     void draw() override;
+    void onKey(int key) override;
 };

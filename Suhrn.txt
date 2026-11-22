@@ -1,64 +1,47 @@
-Súhrn – DRA0190 (Cvičenie 8 – textúry, skybox, učebňa EB408)
+Súhrn – DRA0190 (Cvičenie 9 – picking, unProject, pohyb po priamke)
 
-1. Splnené – Textúry (scéna 8, kláves 8):
-   a) Knihovna stb_image (Libraries/stb). Trieda Texture načíta obrázok (stbi_load,
-      stbi_set_flip_vertically_on_load – OpenGL má počiatok textúry vľavo dole),
-      nahrá ho do GPU (glTexImage2D), vygeneruje mipmapy (glGenerateMipmap),
-      nastaví GL_REPEAT a filter GL_LINEAR_MIPMAP_LINEAR (trilineárna filtrácia).
-      Model obsahuje UV súradnice (atribút location = 3), Model::loadObj načíta .obj
-      (v, vt, vn, f). Pri rasterizácii sa UV interpolujú pre každý fragment
-      a fragment shader načíta farbu texelu: texture(textureUnitID, uv)
-      (inverzné mapovanie). Farba z textúry sa používa ako objectColor v Phongovi.
-   b) Každý DrawableObject má vlastnú textúru a každá textúra vlastnú textúrovaciu
-      jednotku (glActiveTexture(GL_TEXTURE0 + unit)). Pri kreslení sa textúra
-      naviaže a číslo jednotky sa pošle do uniform sampler2D (setInt).
-      V scéne sú Shrek, Fiona, toaleta a drevená podlaha – každý s inou textúrou.
-   c) Skybox: CubeMap načíta 6 obrázkov do GL_TEXTURE_CUBE_MAP (+X, -X, +Y, -Y,
-      +Z, -Z). Súradnica textúry je smerový vektor = pozícia vrcholu kocky.
-      Vo vertex shaderi sa z view matice odstráni posun (mat4(mat3(viewMatrix))),
-      takže sa obloha pohybuje s kamerou a pôsobí nekonečne ďaleko. Kreslí sa ako
-      prvá so zakázaným zápisom do z-bufferu (glDepthMask(GL_FALSE)), preto je vždy
-      za ostatnými objektmi.
+Ovládanie (funguje vo všetkých scénach, hlavne les = scéna 3, učebňa EB408 = scéna 9):
+  ľavé tlačidlo myši = klik do scény
+  I      = prepnutie režimu: select -> insert copy -> moving copy -> select
+  DELETE = zmazanie vybraného objektu
 
-2. Splnené – Učebňa EB408 (scéna 9, kláves 9):
-   a) Modely učebne, dverí, zárubne a tabule z LMS (.blend) boli v Blenderi
-      exportované do .obj (os Y hore, rozmery v metroch) a načítané cez loadObj,
-      každý so svojou textúrou. Dvere a tabuľa sú umiestnené transformáciami.
-   b) Ďalšie modely: stoly a oranžové stoličky učebne (table.blend, OrangeChair.blend
-      z LMS, EB408Models), na každom stole 2 monitory, klávesnice a myši, katedra,
-      knižnica s knihami, kvetina, kôš, stropné lampy (Kenney Furniture Kit, CC0),
-      hodiny ukazujúce aktuálny čas, Shrek a Fiona. Farby materiálov nábytku boli
-      skriptom (vygenerovaný AI) zapečené do malej textúry – palety, UV vrcholov
-      ukazujú na farbu materiálu. Stôl s dvoma miestami stavia metóda addDesk(x, z, uhol) (addStudent pre každé miesto),
-      rady lavíc vznikajú v cykle (skladanie transformácií: miesto * rotácia * mierka).
-   c) Tabuľa zobrazuje Phongov osvetľovací model: I = Ia + Id + Is, vzorce pre
-      difúznu a zrkadlovú zložku, Blinnov half-vektor, útlm svetla, normálovú
-      maticu N = (M⁻¹)ᵀ a nákres vektorov n, l, r, v (upravená textúra tabule).
-   d) Splnené – Video prechodu učebňou nahrané na Discord.
+1. Splnené – Picking (identifikácia objektov):
+   a) DrawableObject má celočíselné ID (getId/setId). Scene::addObject priradí
+      objektu najmenšie voľné ID 1..255 (stencil buffer má 8 bitov), 0 = pozadie
+      (skybox). Po zmazaní objektu sa jeho ID môže znovu použiť.
+   b) Pri inicializácii: glEnable(GL_STENCIL_TEST) a glStencilOp(GL_KEEP,
+      GL_KEEP, GL_REPLACE). Každý snímok sa čistí aj GL_STENCIL_BUFFER_BIT.
+      Scene::draw pred vykreslením každého objektu nastaví
+      glStencilFunc(GL_ALWAYS, id, 0xFF) – do stencil buffera sa na pixely
+      objektu zapíše jeho ID. Po kliknutí (glfwSetMouseButtonCallback) sa
+      y prevráti (newy = height - y, OpenGL má počiatok vľavo dole) a cez
+      glReadPixels sa prečíta farba, hĺbka a stencil index pod kurzorom.
+      V režime select sa objekt s týmto ID vyberie (dá sa vybrať hocijaký
+      objekt) a zvýrazní – nakreslí sa ešte raz ako drôtený model
+      (glPolygonMode GL_LINE) jednofarebným shaderom outline (bez zápisu do
+      stencil buffera, glStencilMask(0x00)).
 
-3. Splnené – Úpravy podľa prednášky 6:
-   Normálová matica N = transpose(inverse(mat3(M))) sa počíta na CPU raz pre objekt
-   (DrawableObject::draw) a posiela sa do shadera ako uniform mat3 normalMatrix
-   (normálu nesmieme posunúť ani neuniformne škálovať – zachováva kolmosť).
-   Útlm svetla je orezaný funkciou clamp(att, 0, 1).
-   Projekt je rozdelený na include/ (verejné hlavičky), src/ (implementácia,
-   vnútorná trieda Shader) a resources/ (modely, textúry, shadery).
+2. Splnené – unProject:
+   a) Z kliknutého pixelu (x, newy) a hĺbky z depth buffera (0..1) vznikne bod
+      v screen space. glm::unProject(screenX, view, projection, viewport) urobí
+      opačnú cestu pipeline: viewport -> NDC -> inverzná (P * V) -> delenie w
+      -> svetové súradnice. Výsledok sa vypíše do konzoly.
+   b) Režim "insert copy": na kliknutý bod sa vloží kópia vybraného objektu
+      (rovnaký model, shader, textúra). Z modelovej matice vybraného objektu
+      sa odstráni posun (4. stĺpec = (0, 0, 0, 1)), ostane rotácia a mierka
+      (MatrixTransformation), a pred ňu sa dá Translate na kliknutý bod.
+      Klik do pozadia (stencil index 0) nič nevloží.
 
-4. Navyše – Svetlá v lese (scéna 3, kláves F zapína/vypína baterku):
-   10 svetlušiek = bodové svetlá. Každá má transformáciu Translate * Bounce
-   (Bounce = dynamický posun hore-dole podľa sin(čas)), ich pozícia sa v každom
-   snímku vypočíta ako M * [0, 0, 0, 1] a pošle sa do shadera ako pole
-   uniform vec3 lightPositions[10]. Fragment shader v cykle sčíta difúznu zložku
-   všetkých svetiel s útlmom. Baterka = reflektor (spotlight) v pozícii kamery
-   v smere pohľadu (cameraDirection posiela Observer): fragment je osvetlený, ak
-   je uhol medzi smerom pohľadu a smerom k fragmentu menší ako vonkajší uhol
-   kužeľa (15°), medzi vnútorným (8°) a vonkajším uhlom svetlo plynule slabne.
-   Ambient je 0.15, preto je les nočný.
-
-5. Navyše – Testovacie úlohy z cvičenia 7 (scéna 6, klávesy):
-   K + N – deformované gule (rotácia + neuniformná mierka) a prepínanie normál:
-           normálová matica / modelová matica / bez transformácie (test 1).
-   H + X – guľa medzi svetlom a kamerou, shininess 1, vypnutie kontroly
-           dot(l, n) < 0 -> odlesk presvitá na odvrátenej strane (test 2).
-   P     – kamera pri svetle a FOV 150° -> perspektívne skreslenie (test 4).
-   M     – matica s w = 5 -> objekty 5x menšie po delení w (test 5).
+3. Splnené – Pohybujúci sa model:
+   a) Režim "moving copy": prvý klik = bod A, druhý klik = bod B. Vloží sa
+      kópia vybraného objektu, ktorá sa pohybuje po úsečke AB. Transformácia
+      LineMovement počíta parametrické vyjadrenie priamky
+      p(t) = A + t * (B - A), t z <0, 1>; t rastie s časom (glfwGetTime)
+      a na konci sa vracia (0 -> 1 -> 0), takže model jazdí tam a späť.
+   b) V režime select klik na pohybujúci sa model tento model zmaže
+      (ID sa porovná so zoznamom pohybujúcich sa objektov).
+   c) Kláves I prepína režim select / insert copy / moving copy.
+   d) Výber, vkladanie a pohyb fungujú v scéne s lesom aj v učebni EB408
+      a tiež vo všetkých ostatných scénach – celé je to v triede Scene,
+      ktorú dedia všetky scény (scény s vlastnými klávesmi posielajú ostatné
+      klávesy ďalej do Scene::onKey).

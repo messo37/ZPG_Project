@@ -109,4 +109,8 @@ void ForestScene::onKey(int key)
         flashlightOn = 1 - flashlightOn;
         printf("Forest: flashlight %s\n", flashlightOn == 1 ? "on" : "off");
     }
+    else
+    {
+        Scene::onKey(key);
+    }
 }

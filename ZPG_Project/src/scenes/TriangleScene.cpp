@@ -40,4 +40,8 @@ void TriangleScene::onKey(int key)
         rotateFirst = !rotateFirst;
         setOrder();
     }
+    else
+    {
+        Scene::onKey(key);
+    }
 }

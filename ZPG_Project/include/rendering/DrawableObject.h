@@ -13,11 +13,17 @@ private:
     ShaderProgram* shaderProgram;
     std::shared_ptr<Transformation> transformation;
     Texture* texture;
+    int id;
 
 public:
     DrawableObject(Model* model, ShaderProgram* shaderProgram, std::shared_ptr<Transformation> transformation, Texture* texture = nullptr);
 
     ShaderProgram* getShaderProgram();
     void setShaderProgram(ShaderProgram* shaderProgram);
+    int getId();
+    glm::mat4 getMatrix();
+    DrawableObject* createCopy(std::shared_ptr<Transformation> transformation);
+    void setId(int id);
     void draw();
+    void drawOutline(ShaderProgram* outlineShader);
 };

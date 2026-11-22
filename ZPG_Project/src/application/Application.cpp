@@ -26,6 +26,8 @@
 #include <resources/models/clock.h>
 #include <resources/models/plain_uv.h>
 
+#include <glm/gtc/matrix_transform.hpp>
+
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -43,6 +45,18 @@ void Application::key_callback(GLFWwindow* window, int key, int scancode, int ac
 
     Application* app = (Application*)glfwGetWindowUserPointer(window);
     app->onKey(key);
+}
+
+void Application::mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
+{
+    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS)
+    {
+        double xpos, ypos;
+        glfwGetCursorPos(window, &xpos, &ypos);
+
+        Application* app = (Application*)glfwGetWindowUserPointer(window);
+        app->onClick(xpos, ypos);
+    }
 }
 
 void Application::window_size_callback(GLFWwindow* window, int width, int height)
@@ -74,6 +88,7 @@ Application::Application()
     textureShader = nullptr;
     skyboxShader = nullptr;
     classroomShader = nullptr;
+    outlineShader = nullptr;
     squareModel = nullptr;
     triangleModel = nullptr;
     plainModel = nullptr;
@@ -147,6 +162,7 @@ Application::~Application()
     delete textureShader;
     delete skyboxShader;
     delete classroomShader;
+    delete outlineShader;
     delete cameraController;
 
     if (window != nullptr)
@@ -184,6 +200,7 @@ void Application::initialize()
 
     glfwSetWindowUserPointer(window, this);
     glfwSetKeyCallback(window, key_callback);
+    glfwSetMouseButtonCallback(window, mouse_button_callback);
     glfwSetFramebufferSizeCallback(window, window_size_callback);
 
     glfwGetFramebufferSize(window, &width, &height);
@@ -191,6 +208,8 @@ void Application::initialize()
 
     glEnable(GL_DEPTH_TEST); //Do depth comparisons and update the depth buffer.
     glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
+    glEnable(GL_STENCIL_TEST);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 
     int textureUnits;
     glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &textureUnits);
@@ -223,6 +242,7 @@ void Application::createShaders()
     textureShader = new ShaderProgram("resources/shaders/textured/textured.vert", "resources/shaders/textured/textured.frag");
     skyboxShader = new ShaderProgram("resources/shaders/skybox/skybox.vert", "resources/shaders/skybox/skybox.frag");
     classroomShader = new ShaderProgram("resources/shaders/textured/textured.vert", "resources/shaders/textured/textured.frag");
+    outlineShader = new ShaderProgram("resources/shaders/outline/outline.vert", "resources/shaders/outline/outline.frag");
 }
 
 void Application::createModels()
@@ -303,10 +323,16 @@ void Application::createScenes()
     scenes.push_back(new ClassroomScene(classroomShader, clockShader, wallClockModel,
         shrekModel, fionaModel, shrekTexture, fionaTexture, skybox));
 
+    for (Scene* scene : scenes)
+    {
+        scene->setOutlineShader(outlineShader);
+    }
+
     printf("Keys: 1 = transformations, 2 = triangle, 3 = forest, 4 = login, 5 = solar system, 6 = lighting spheres, 7 = clock, 8 = textures, 9 = classroom EB408, ESC = exit\n");
-    printf("Keys: T = swap order (triangle), L = change shader (lighting spheres), F = flashlight (forest)\n");
-    printf("Tests (lighting spheres): N = normals, K = deform spheres, H = shininess 1/32, X = specular check, P = wide FOV, M = matrix with w = 5\n");
+    printf("Keys: T = swap order (triangle), L = change shader (lighting spheres), F = flashlight (forest, classroom)\n");
+    printf("Tests (lighting spheres): N = normals, K = deform spheres, H = shininess 1/32, X = specular check, P = wide FOV, M = matrix with w = 5, U = attenuation\n");
     printf("Camera: W/S/A/D = move, arrows or right mouse button = look around\n");
+    printf("Mouse (all scenes): left click = select, DELETE = delete selected, I = mode (select / insert copy / moving copy A-B)\n");
 
     setScene(0);
 }
@@ -325,6 +351,39 @@ void Application::onKey(int key)
     {
         scenes[currentScene]->onKey(key);
     }
+}
+
+void Application::onClick(double xpos, double ypos)
+{
+    // Window coordinates -> framebuffer pixels
+    int windowWidth, windowHeight;
+    glfwGetWindowSize(window, &windowWidth, &windowHeight);
+    GLint x = (GLint)(xpos * width / windowWidth);
+    GLint y = (GLint)(ypos * height / windowHeight);
+    int newy = height - y;
+
+    GLbyte color[4];
+    GLfloat depth;
+    GLuint index;
+
+    glReadPixels(x, newy, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, color);
+    glReadPixels(x, newy, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
+    glReadPixels(x, newy, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_INT, &index);
+
+    printf("Clicked on pixel %d, %d, color %02hhx%02hhx%02hhx%02hhx, depth %f, stencil index %u\n",
+        x, y, color[0], color[1], color[2], color[3], depth, index);
+
+    // Screen space -> world space
+    Camera* camera = scenes[currentScene]->getCamera();
+    glm::vec3 screenX = glm::vec3(x, newy, depth);
+    glm::mat4 view = camera->getCamera();
+    glm::mat4 projection = camera->getProjection();
+    glm::vec4 viewPort = glm::vec4(0, 0, width, height);
+    glm::vec3 pos = glm::unProject(screenX, view, projection, viewPort);
+
+    printf("unProject [%f, %f, %f]\n", pos.x, pos.y, pos.z);
+
+    scenes[currentScene]->onClick(index, pos);
 }
 
 void Application::setScene(int index)
@@ -360,8 +419,8 @@ void Application::run()
 
         cameraController->update(scenes[currentScene]->getCamera(), deltaTime);
 
-        // Clear color and depth buffer
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        // Clear color, depth and stencil buffer
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
         scenes[currentScene]->draw();
 

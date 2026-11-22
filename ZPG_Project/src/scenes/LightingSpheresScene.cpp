@@ -29,6 +29,7 @@ LightingSpheresScene::LightingSpheresScene(Model* sphere, ShaderProgram* constan
     normalMode = 0;
     specularCheck = 1;
     shininess = 32.0f;
+    attenuationMode = 0;
 
     glm::mat4 deformationMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(45.0f), glm::vec3(0.0f, 0.0f, 1.0f));
     deformationMatrix = glm::scale(deformationMatrix, glm::vec3(1.0f, 0.4f, 1.0f));
@@ -102,6 +103,24 @@ void LightingSpheresScene::updateUniforms()
     }
 }
 
+void LightingSpheresScene::setAttenuation(int mode)
+{
+    float c[5] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+    float l[5] = { 0.1f, 0.09f, 0.3f, 0.3f, 3.0f };
+    float q[5] = { 0.01f, 0.032f, 0.3f, 3.0f, 0.3f };
+
+    attenuationMode = mode;
+    for (int i = 0; i < 4; i++)
+    {
+        shaders[i]->use();
+        shaders[i]->setFloat("constantAttenuation", c[mode]);
+        shaders[i]->setFloat("linearAttenuation", l[mode]);
+        shaders[i]->setFloat("quadraticAttenuation", q[mode]);
+        shaders[i]->stop();
+    }
+    printf("Attenuation: 1 / (%.2f + %.2f * d + %.3f * d^2)\n", c[mode], l[mode], q[mode]);
+}
+
 void LightingSpheresScene::onKey(int key)
 {
     if (key == GLFW_KEY_L)
@@ -146,9 +165,17 @@ void LightingSpheresScene::onKey(int key)
     {
         setView(!distorted);
     }
+    else if (key == GLFW_KEY_U)
+    {
+        setAttenuation((attenuationMode + 1) % 5);
+    }
     else if (key == GLFW_KEY_M)
     {
         homogeneousTest->toggle();
         printf("Test 5: matrix with w = 5 %s\n", homogeneousTest->isEnabled() ? "on" : "off");
+    }
+    else
+    {
+        Scene::onKey(key);
     }
 }

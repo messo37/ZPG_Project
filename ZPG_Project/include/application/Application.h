@@ -40,6 +40,7 @@ private:
     ShaderProgram* textureShader;
     ShaderProgram* skyboxShader;
     ShaderProgram* classroomShader;
+    ShaderProgram* outlineShader;
 
     Model* squareModel;
     Model* triangleModel;
@@ -71,7 +72,9 @@ private:
 
     static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
     static void window_size_callback(GLFWwindow* window, int width, int height);
+    static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
     void onKey(int key);
+    void onClick(double xpos, double ypos);
     void onResize(int width, int height);
     void setScene(int index);
 

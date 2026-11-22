@@ -6,6 +6,8 @@
 #include <transformations/Rotate.h>
 #include <transformations/Scale.h>
 
+#include <GLFW/glfw3.h>
+#include <stdio.h>
 #include <time.h>
 
 ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader, Model* clock,
@@ -13,12 +15,15 @@ ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader
 {
     this->shader = shader;
     this->clockShader = clockShader;
+    flashlightOn = 0;
 
     camera->setPosition(glm::vec3(3.2f, 1.7f, 7.0f), 98.0f, 220.0f);
     setSkybox(skybox);
 
     shader->use();
     shader->setVec3("lightPosition", glm::vec3(0.0f, 2.6f, 4.0f));
+    shader->setVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+    shader->setInt("flashlightOn", flashlightOn);
     shader->stop();
 
     Model* classroom = loadModel("resources/models/eb408/eb408.obj");
@@ -52,7 +57,7 @@ ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader
     addObject(new DrawableObject(whiteboard, shader, std::make_shared<Translate>(-3.75f, 0.0f, 2.5f), whiteboardTexture));
 
     std::shared_ptr<TransformationComposite> clockTransformation = std::make_shared<TransformationComposite>();
-    clockTransformation->add(std::make_shared<Translate>(-3.75f, 2.65f, 2.5f));
+    clockTransformation->add(std::make_shared<Translate>(-3.75f, 2.75f, 2.5f));
     clockTransformation->add(std::make_shared<Rotate>(90.0f, 0.0f, 1.0f, 0.0f));
     clockTransformation->add(std::make_shared<Scale>(0.3f, 0.3f, -0.3f));
     addObject(new DrawableObject(clock, clockShader, clockTransformation));
@@ -170,4 +175,24 @@ void ClassroomScene::draw()
     clockShader->stop();
 
     Scene::draw();
+}
+
+void ClassroomScene::onKey(int key)
+{
+    if (key == GLFW_KEY_F)
+    {
+        flashlightOn = 1 - flashlightOn;
+
+        // Flashlight on = night (ceiling light dimmed)
+        shader->use();
+        shader->setInt("flashlightOn", flashlightOn);
+        shader->setVec3("lightColor", flashlightOn == 1 ? glm::vec3(0.1f, 0.1f, 0.15f) : glm::vec3(1.0f, 1.0f, 1.0f));
+        shader->stop();
+
+        printf("Classroom: flashlight %s\n", flashlightOn == 1 ? "on (night)" : "off (day)");
+    }
+    else
+    {
+        Scene::onKey(key);
+    }
 }
