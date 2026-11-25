@@ -20,10 +20,14 @@ ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader
     camera->setPosition(glm::vec3(3.2f, 1.7f, 7.0f), 98.0f, 220.0f);
     setSkybox(skybox);
 
-    Light ceilingLight(POINT_LIGHT, glm::vec4(1.0f, 1.0f, 1.0f, 1.0f), glm::vec4(0.3f, 0.3f, 0.3f, 1.0f));
-    ceilingLight.position = glm::vec4(0.0f, 2.6f, 4.0f, 1.0f);
-    ceilingLight.setAttenuation(1.0f, 0.02f, 0.002f);
-    lights.push_back(ceilingLight);
+    // Ceiling lights built into the ceiling = 4 point lights
+    for (int i = 0; i < 4; i++)
+    {
+        Light ceilingLight(POINT_LIGHT, glm::vec4(0.4f, 0.4f, 0.4f, 1.0f), glm::vec4(0.1f, 0.1f, 0.1f, 1.0f));
+        ceilingLight.position = glm::vec4(i < 2 ? -1.2f : 1.2f, 2.5f, i % 2 == 0 ? 2.0f : 5.2f, 1.0f);
+        ceilingLight.setAttenuation(1.0f, 0.09f, 0.032f);
+        lights.push_back(ceilingLight);
+    }
 
     Light sun(DIRECTIONAL_LIGHT, glm::vec4(0.25f, 0.25f, 0.2f, 1.0f), glm::vec4(0.075f, 0.075f, 0.06f, 1.0f));
     sun.direction = glm::vec3(-0.5f, -0.8f, -0.3f);
@@ -43,7 +47,6 @@ ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader
     Model* books = loadModel("resources/models/furniture/books.obj");
     Model* plant = loadModel("resources/models/furniture/pottedPlant.obj");
     Model* trashcan = loadModel("resources/models/furniture/trashcan.obj");
-    //Model* lamp = loadModel("resources/models/furniture/lampSquareCeiling.obj");
     table = loadModel("resources/models/eb408/table.obj");
     chair = loadModel("resources/models/eb408/chair.obj");
     screen = loadModel("resources/models/furniture/computerScreen.obj");
@@ -88,11 +91,6 @@ ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader
     addFurniture(books, room, 1.3f, 0.13f, 3.72f, 180.0f);
     addFurniture(books, room, 1.45f, 0.37f, 3.72f, 180.0f);
     addFurniture(books, room, 1.25f, 0.61f, 3.72f, 180.0f);
-    //for (int i = 0; i < 3; i++)
-    //{
-    //    addFurniture(lamp, room, -1.0f + i * 1.0f, 1.31f, 1.0f, 0.0f);
-    //    addFurniture(lamp, room, -1.0f + i * 1.0f, 1.31f, 2.6f, 0.0f);
-    //}
 
     std::shared_ptr<TransformationComposite> shrekTransformation = std::make_shared<TransformationComposite>();
     shrekTransformation->add(std::make_shared<Translate>(-3.0f, 0.0f, 4.2f));
@@ -199,7 +197,7 @@ void ClassroomScene::draw()
         lights[i].send(shader, i);
     }
     shader->send("numberOfLights", numberOfLights);
-    shader->send("ambientStrength", flashlightOn == 1 ? 0.03f : 0.2f);
+    shader->send("ambientStrength", flashlightOn == 1 ? 0.03f : 0.25f);
     shader->stop();
 
     Scene::draw();
@@ -211,20 +209,26 @@ void ClassroomScene::onKey(int key)
     {
         flashlightOn = 1 - flashlightOn;
 
-        // Flashlight on = night (ceiling light dimmed, sun -> moon)
+        // Flashlight on = night (ceiling lights dimmed, sun -> moon)
         if (flashlightOn == 1)
         {
-            lights[0].diffuse = glm::vec4(0.1f, 0.1f, 0.15f, 1.0f);
-            lights[0].specular = glm::vec4(0.03f, 0.03f, 0.045f, 1.0f);
-            lights[1].diffuse = glm::vec4(0.03f, 0.03f, 0.08f, 1.0f);
-            lights[1].specular = glm::vec4(0.01f, 0.01f, 0.024f, 1.0f);
+            for (int i = 0; i < 4; i++)
+            {
+                lights[i].diffuse = glm::vec4(0.04f, 0.04f, 0.06f, 1.0f);
+                lights[i].specular = glm::vec4(0.01f, 0.01f, 0.015f, 1.0f);
+            }
+            lights[4].diffuse = glm::vec4(0.03f, 0.03f, 0.08f, 1.0f);
+            lights[4].specular = glm::vec4(0.01f, 0.01f, 0.024f, 1.0f);
         }
         else
         {
-            lights[0].diffuse = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
-            lights[0].specular = glm::vec4(0.3f, 0.3f, 0.3f, 1.0f);
-            lights[1].diffuse = glm::vec4(0.25f, 0.25f, 0.2f, 1.0f);
-            lights[1].specular = glm::vec4(0.075f, 0.075f, 0.06f, 1.0f);
+            for (int i = 0; i < 4; i++)
+            {
+                lights[i].diffuse = glm::vec4(0.4f, 0.4f, 0.4f, 1.0f);
+                lights[i].specular = glm::vec4(0.1f, 0.1f, 0.1f, 1.0f);
+            }
+            lights[4].diffuse = glm::vec4(0.25f, 0.25f, 0.2f, 1.0f);
+            lights[4].specular = glm::vec4(0.075f, 0.075f, 0.06f, 1.0f);
         }
 
         printf("Classroom: flashlight %s\n", flashlightOn == 1 ? "on (night)" : "off (day)");

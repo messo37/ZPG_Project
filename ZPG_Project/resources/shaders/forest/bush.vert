@@ -14,7 +14,7 @@ uniform mat3 normalMatrix = mat3(1.0);
 
 void main()
 {
-    vertexColor = vec3(0.4, 0.9, 0.1);
+    vertexColor = vec3(0.3, 0.65, 0.1);
 
     vec4 pos = modelMatrix * vec4(position, 1.0);
     worldPosition = pos.xyz / pos.w;

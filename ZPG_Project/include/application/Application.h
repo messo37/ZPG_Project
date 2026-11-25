@@ -41,6 +41,7 @@ private:
     ShaderProgram* skyboxShader;
     ShaderProgram* classroomShader;
     ShaderProgram* outlineShader;
+    ShaderProgram* lampShader;
 
     Model* squareModel;
     Model* triangleModel;
@@ -59,11 +60,13 @@ private:
     Model* fionaModel;
     Model* toiletModel;
     Model* skyboxModel;
+    Model* lampModel;
 
     Texture* woodTexture;
     Texture* shrekTexture;
     Texture* fionaTexture;
     Texture* toiletTexture;
+    Texture* lampTexture;
     CubeMap* skyCubeMap;
     Skybox* skybox;
 

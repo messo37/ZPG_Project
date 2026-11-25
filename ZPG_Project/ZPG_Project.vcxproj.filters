@@ -148,6 +148,9 @@
     <ClCompile Include="src\transformations\MatrixTransformation.cpp">
       <Filter>src\transformations</Filter>
     </ClCompile>
+    <ClCompile Include="src\transformations\RandomMovement.cpp">
+      <Filter>src\transformations</Filter>
+    </ClCompile>
     <ClCompile Include="src\transformations\LineMovement.cpp">
       <Filter>src\transformations</Filter>
     </ClCompile>
@@ -244,6 +247,9 @@
       <Filter>include\scenes</Filter>
     </ClInclude>
     <ClInclude Include="include\transformations\MatrixTransformation.h">
+      <Filter>include\transformations</Filter>
+    </ClInclude>
+    <ClInclude Include="include\transformations\RandomMovement.h">
       <Filter>include\transformations</Filter>
     </ClInclude>
     <ClInclude Include="include\transformations\LineMovement.h">

@@ -44,6 +44,7 @@
     <ClCompile Include="src\scenes\TriangleScene.cpp" />
     <ClCompile Include="src\transformations\Bounce.cpp" />
     <ClCompile Include="src\transformations\LineMovement.cpp" />
+    <ClCompile Include="src\transformations\RandomMovement.cpp" />
     <ClCompile Include="src\transformations\MatrixTransformation.cpp" />
     <ClCompile Include="src\transformations\CompositeTest.cpp" />
     <ClCompile Include="src\transformations\DynamicRotate.cpp" />
@@ -78,6 +79,7 @@
     <ClInclude Include="include\scenes\TriangleScene.h" />
     <ClInclude Include="include\transformations\Bounce.h" />
     <ClInclude Include="include\transformations\LineMovement.h" />
+    <ClInclude Include="include\transformations\RandomMovement.h" />
     <ClInclude Include="include\transformations\MatrixTransformation.h" />
     <ClInclude Include="include\transformations\CompositeTest.h" />
     <ClInclude Include="include\transformations\DynamicRotate.h" />

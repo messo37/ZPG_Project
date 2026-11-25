@@ -14,6 +14,8 @@ Light::Light(int type, glm::vec4 diffuse, glm::vec4 specular)
     quadraticAttenuation = 0.0f;
     innerAngle = 10.0f;
     outerAngle = 15.0f;
+    shininess = 32.0f;
+    useBlinn = 0;
 }
 
 void Light::setAttenuation(float constant, float linear, float quadratic)
@@ -43,4 +45,6 @@ void Light::send(ShaderProgram* shader, int index)
     shader->send((name + "quadraticAttenuation").c_str(), quadraticAttenuation);
     shader->send((name + "innerCutoff").c_str(), glm::cos(glm::radians(innerAngle)));
     shader->send((name + "outerCutoff").c_str(), glm::cos(glm::radians(outerAngle)));
+    shader->send((name + "shininess").c_str(), shininess);
+    shader->send((name + "useBlinn").c_str(), useBlinn);
 }

@@ -89,6 +89,7 @@ Application::Application()
     skyboxShader = nullptr;
     classroomShader = nullptr;
     outlineShader = nullptr;
+    lampShader = nullptr;
     squareModel = nullptr;
     triangleModel = nullptr;
     plainModel = nullptr;
@@ -106,10 +107,12 @@ Application::Application()
     fionaModel = nullptr;
     toiletModel = nullptr;
     skyboxModel = nullptr;
+    lampModel = nullptr;
     woodTexture = nullptr;
     shrekTexture = nullptr;
     fionaTexture = nullptr;
     toiletTexture = nullptr;
+    lampTexture = nullptr;
     skyCubeMap = nullptr;
     skybox = nullptr;
     currentScene = 0;
@@ -139,10 +142,12 @@ Application::~Application()
     delete fionaModel;
     delete toiletModel;
     delete skyboxModel;
+    delete lampModel;
     delete woodTexture;
     delete shrekTexture;
     delete fionaTexture;
     delete toiletTexture;
+    delete lampTexture;
     delete skyCubeMap;
     delete skybox;
     delete colorShader;
@@ -163,6 +168,7 @@ Application::~Application()
     delete skyboxShader;
     delete classroomShader;
     delete outlineShader;
+    delete lampShader;
     delete cameraController;
 
     if (window != nullptr)
@@ -243,6 +249,7 @@ void Application::createShaders()
     skyboxShader = new ShaderProgram("resources/shaders/skybox/skybox.vert", "resources/shaders/skybox/skybox.frag");
     classroomShader = new ShaderProgram("resources/shaders/textured/textured.vert", "resources/shaders/textured/textured.frag");
     outlineShader = new ShaderProgram("resources/shaders/outline/outline.vert", "resources/shaders/outline/outline.frag");
+    lampShader = new ShaderProgram("resources/shaders/textured/textured.vert", "resources/shaders/textured/textured.frag");
 }
 
 void Application::createModels()
@@ -296,7 +303,11 @@ void Application::createModels()
     toiletModel->loadObj("resources/models/shrek/toiled.obj");
 
     skyboxModel = new Model();
-    skyboxModel->loadObj("resources/models/skybox.obj");}
+    skyboxModel->loadObj("resources/models/skybox.obj");
+
+    lampModel = new Model();
+    lampModel->loadObj("resources/models/furniture/lampRoundFloor.obj");
+}
 
 void Application::createTextures()
 {
@@ -304,6 +315,7 @@ void Application::createTextures()
     shrekTexture = new Texture("resources/models/shrek/shrek.png", 1);
     fionaTexture = new Texture("resources/models/shrek/fiona.png", 2);
     toiletTexture = new Texture("resources/models/shrek/toiled.jpg", 3);
+    lampTexture = new Texture("resources/models/furniture/lamp_palette.png", 11);
 
     skyCubeMap = new CubeMap("resources/textures/skybox", 4);
     skybox = new Skybox(skyboxModel, skyboxShader, skyCubeMap);
@@ -313,7 +325,8 @@ void Application::createScenes()
 {
     scenes.push_back(new TransformationScene(squareModel, colorShader));
     scenes.push_back(new TriangleScene(triangleModel, colorShader));
-    scenes.push_back(new ForestScene(treeModel, bushesModel, plainModel, wallClockModel, sphereModel, groundShader, treeShader, bushShader, clockShader, fireflyShader));
+    scenes.push_back(new ForestScene(treeModel, bushesModel, plainModel, wallClockModel, sphereModel, moonModel, lampModel,
+        groundShader, treeShader, bushShader, clockShader, fireflyShader, sunShader, lampShader, lampTexture));
     scenes.push_back(new LoginScene(loginModel, normalShader));
     scenes.push_back(new SolarSystemScene(sunModel, earthModel, moonModel, spaceshipModel, sunShader, earthShader, moonShader));
     scenes.push_back(new LightingSpheresScene(sphereModel, constantShader, lambertShader, phongShader, blinnShader));
@@ -329,10 +342,11 @@ void Application::createScenes()
     }
 
     printf("Keys: 1 = transformations, 2 = triangle, 3 = forest, 4 = login, 5 = solar system, 6 = lighting spheres, 7 = clock, 8 = textures, 9 = classroom EB408, ESC = exit\n");
-    printf("Keys: T = swap order (triangle), L = change shader (lighting spheres), F = flashlight (forest, classroom)\n");
+    printf("Keys: T = swap order (triangle), L = change shader (lighting spheres), F = flashlight (forest, classroom), G = flashlight cone type, +/- = flashlight angle, B = Phong/Blinn (forest)\n");
     printf("Tests (lighting spheres): N = normals, K = deform spheres, H = shininess 1/32, X = specular check, P = wide FOV, M = matrix with w = 5, U = attenuation\n");
     printf("Camera: W/S/A/D = move, arrows or right mouse button = look around\n");
     printf("Mouse (all scenes): left click = select, DELETE = delete selected, I = mode (select / insert copy / moving copy A-B)\n");
+    printf("Game (forest): find the fireflies with the flashlight and catch them by clicking (select mode)\n");
 
     setScene(0);
 }

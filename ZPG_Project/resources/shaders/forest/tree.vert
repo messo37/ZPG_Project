@@ -16,7 +16,7 @@ void main()
 {
     if (gl_VertexID > 36443)
     {
-        vertexColor = vec3(0.8, 0.9, 0.0);
+        vertexColor = vec3(0.25, 0.6, 0.1);
     }
     else
     {
