@@ -143,11 +143,14 @@ void Model::setInstanceBuffer(unsigned int VBO2)
     glBindVertexArray(VAO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO2);
 
-    // Instance position (vec3), location 4 (lecture uses 3, here 3 = uv)
-    glEnableVertexAttribArray(4);
-    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-    // divisor 1 = the value changes for every instance, not for every vertex
-    glVertexAttribDivisor(4, 1);
+    // Model matrix of the instance: mat4 = 4 x vec4, locations 4, 5, 6, 7
+    for (int i = 0; i < 4; i++)
+    {
+        glEnableVertexAttribArray(4 + i);
+        glVertexAttribPointer(4 + i, 4, GL_FLOAT, GL_FALSE, 16 * sizeof(float), (void*)(i * 4 * sizeof(float)));
+        // divisor 1 = the value changes for every instance, not for every vertex
+        glVertexAttribDivisor(4 + i, 1);
+    }
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);

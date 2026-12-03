@@ -18,15 +18,25 @@ static float randomFloat(float min, float max)
     return min + (max - min) * ((float)rand() / RAND_MAX);
 }
 
-// Random positions of instances on the ground
-static std::vector<glm::vec3> randomPositions(int count, float area)
+// Model matrices of the instances: random position, rotation and scale
+static std::vector<glm::mat4> randomModelMatrices(int count, float area, float minScale, float maxScale)
 {
-    std::vector<glm::vec3> positions;
+    std::vector<glm::mat4> matrices;
     for (int i = 0; i < count; i++)
     {
-        positions.push_back(glm::vec3(randomFloat(-area, area), 0.0f, randomFloat(-area, area)));
+        glm::mat4 M = glm::translate(glm::mat4(1.0f), glm::vec3(randomFloat(-area, area), 0.0f, randomFloat(-area, area)));
+        M = glm::rotate(M, glm::radians(randomFloat(0.0f, 360.0f)), glm::vec3(0.0f, 1.0f, 0.0f));
+        M = glm::scale(M, glm::vec3(randomFloat(minScale, maxScale)));
+        matrices.push_back(M);
     }
-    return positions;
+    return matrices;
+}
+
+// Model matrix of a small sphere on the path
+static glm::mat4 pointMatrix(glm::vec3 position, float size)
+{
+    glm::mat4 M = glm::translate(glm::mat4(1.0f), position);
+    return glm::scale(M, glm::vec3(size));
 }
 
 BezierScene::BezierScene(Model* ground, Model* tree, Model* bush, Model* sphere, Model* pathSphere, Model* polygonSphere, Model* ship,
@@ -64,11 +74,11 @@ BezierScene::BezierScene(Model* ground, Model* tree, Model* bush, Model* sphere,
 
     // Instancing: all trees in one draw call, all grass in one draw call
     srand(7);
-    InstancedObject* trees = new InstancedObject(tree, treeShader, std::make_shared<Scale>(0.5f), randomPositions(TREE_COUNT, 48.0f));
+    InstancedObject* trees = new InstancedObject(tree, treeShader, randomModelMatrices(TREE_COUNT, 48.0f, 0.4f, 0.6f));
     trees->setMaterial(leafMaterial);
     instancedObjects.push_back(trees);
 
-    InstancedObject* grass = new InstancedObject(bush, bushShader, std::make_shared<Scale>(1.5f), randomPositions(GRASS_COUNT, 48.0f));
+    InstancedObject* grass = new InstancedObject(bush, bushShader, randomModelMatrices(GRASS_COUNT, 48.0f, 1.0f, 2.0f));
     grass->setMaterial(grassMaterial);
     instancedObjects.push_back(grass);
     printf("Instancing: %d trees and %d grass models, 2 draw calls\n", TREE_COUNT, GRASS_COUNT);
@@ -104,8 +114,8 @@ BezierScene::BezierScene(Model* ground, Model* tree, Model* bush, Model* sphere,
     pointShader->stop();
 
     // Path of both curves = many small spheres, one draw call (instancing)
-    curvePath = new InstancedObject(pathSphere, trailShader, std::make_shared<Scale>(0.12f), std::vector<glm::vec3>());
-    controlPolygon = new InstancedObject(polygonSphere, trailShader, std::make_shared<Scale>(0.05f), std::vector<glm::vec3>());
+    curvePath = new InstancedObject(pathSphere, trailShader, std::vector<glm::mat4>());
+    controlPolygon = new InstancedObject(polygonSphere, trailShader, std::vector<glm::mat4>());
     camera->attach(trailShader);
     updatePath();
 }
@@ -161,8 +171,8 @@ void BezierScene::updatePointObjects()
 
 void BezierScene::updatePath()
 {
-    std::vector<glm::vec3> pathPositions;
-    std::vector<glm::vec3> polygonPositions;
+    std::vector<glm::mat4> pathMatrices;
+    std::vector<glm::mat4> polygonMatrices;
 
     for (std::shared_ptr<BezierSpline> curve : curves)
     {
@@ -171,7 +181,7 @@ void BezierScene::updatePath()
         for (int i = 0; i <= samples; i++)
         {
             float t = (float)curve->getSegmentCount() * i / samples;
-            pathPositions.push_back(curve->getPosition(t));
+            pathMatrices.push_back(pointMatrix(curve->getPosition(t), 0.12f));
         }
 
         // Control polygon = lines between the control points, P(t) = A + (B - A) * t
@@ -183,12 +193,12 @@ void BezierScene::updatePath()
             glm::vec3 b = curve->getPoint((i + 1) % n);
             for (int j = 1; j < 10; j++)
             {
-                polygonPositions.push_back(a + (b - a) * (j / 10.0f));
+                polygonMatrices.push_back(pointMatrix(a + (b - a) * (j / 10.0f), 0.05f));
             }
         }
     }
-    curvePath->setPositions(pathPositions);
-    controlPolygon->setPositions(polygonPositions);
+    curvePath->setModelMatrices(pathMatrices);
+    controlPolygon->setModelMatrices(polygonMatrices);
 }
 
 // Handle "changedHandle" next to the point "joint" was moved, update the other handle

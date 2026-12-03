@@ -29,10 +29,10 @@ Ovládanie (scéna 0 = kláves 0):
       a tenšími guľkami aj riadiaci polygón.
 
 3. Splnené – Derivácia a natočenie objektu:
-   a) Tečný vektor P'(t) = [3t^2, 2t, 1, 0] * A * B^T. Z neho sa vytvorí
-      báza forward = normalize(P'), right = normalize(up x forward),
-      up = forward x right a rotačná matica so stĺpcami (right, up,
-      forward). Raketa (nos v osi +z) sa tak natáča v smere pohybu.
+   a) Tečný vektor P'(t) = [3t^2, 2t, 1, 0] * A * B^T. Z neho sa vypočíta
+      uhol natočenia phi = atan2(P'x, P'z) (prednáška 10: phi = atan2(P'y, P'x),
+      u nás v rovine XZ) a raketa (nos v osi +z) sa otočí o phi okolo osi y.
+      Poloha je v plnom 3D, natočenie len okolo zvislej osi.
       Kláves C mení spojitosť v spojoch spline:
         C0 – segmenty majú len spoločný bod, tečna sa v spoji láme
              (raketa sa v spoji náhle otočí),
@@ -46,13 +46,11 @@ Ovládanie (scéna 0 = kláves 0):
 4. Splnené – Instancing:
    a) Trieda InstancedObject vytvorí VBO s modelovými maticami všetkých
       inštancií. Model::setInstanceBuffer ich pripojí do VAO ako atribúty
-      4–7 (mat4 = 4 x vec4) s glVertexAttribDivisor(i, 1) a kreslí sa
+      4–7 (mat4 = 4 x vec4) s glVertexAttribDivisor(4 + i, 1) a kreslí sa
       jedným volaním glDrawArraysInstanced. Vertex shader číta
       layout (location = 4) in mat4 instanceMatrix, normálovú maticu
       počíta v shaderi. Scéna 0: 10 000 modelov trávy a 1 000 stromov
       (strom má ~93 000 vrcholov) = 2 draw cally. Aj dráha kriviek
-      (stovky guliek) sa kreslí jedným instancovaným volaním.
-      Počty sú v BezierScene.cpp (TREE_COUNT, GRASS_COUNT).
-
-Poznámka: Časť kódu vznikla s pomocou AI (Claude). Model rakety je
-z voľne dostupného modelu (prevod skriptom z Blendera).
+      a riadiaci polygón (stovky guliek) sa kreslia instancovane,
+      každé jedným volaním. Počty sú v BezierScene.cpp (TREE_COUNT,
+      GRASS_COUNT).
