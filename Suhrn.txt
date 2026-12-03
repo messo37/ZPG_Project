@@ -1,65 +1,58 @@
-Súhrn – DRA0190 (Cvičenie 10 – viac svetiel, typy svetiel, baterka, nočný les)
+Súhrn – DRA0190 (Cvičenie 11 – Bézierove krivky, spline, derivácia, instancing)
 
-Ovládanie (les = scéna 3):
-  F      = baterka zap/vyp
-  G      = typ kužeľa baterky (ostrý okraj / lineárne / mäkký okraj)
-  + / -  = uhol kužeľa baterky
-  B      = odlesk baterky Phong / Blinn
-  ľavé tlačidlo myši (režim select) = chytenie svetlušky (hra)
-  W/S/A/D, šípky, pravé tlačidlo myši = pohyb a rozhliadanie
-  (I, DELETE a výber objektov z cvičenia 9 fungujú ďalej)
+Ovládanie (scéna 0 = kláves 0):
+  ľavé tlačidlo myši na modrú guľu = výber riadiaceho bodu
+  ďalší klik na zem = presun bodu na toto miesto (výška ostáva)
+  E / Q  = vybraný bod hore / dole
+  C      = spojitosť spline C0 / G1 / C1
+  W/S/A/D, šípky, pravé tlačidlo myši = pohyb kamery
 
-1. Splnené – Viac svetelných zdrojov a typy svetiel (prednáška 9, cvičenie 10):
-   Trieda Light (type, vec4 position, direction, vec4 diffuse, vec4 specular,
-   útlm constant/linear/quadratic, uhly kužeľa) posiela hodnoty do shadera
-   metódou send(shader, index): shader->send("lights[0].position", ...).
-   Vo fragment shaderi je struct Light, pole uniform Light lights[MAX_LIGHTS]
-   (MAX_LIGHTS 16) a uniform int numberOfLights. V cykle cez všetky svetlá
-   sa sčíta Phong: I = Ia + suma(att * (Id * diffuse + Is * specular)).
-   a) Bodové svetlo (POINT_LIGHT): smer = poloha svetla - fragment,
-      útlm attenuation(d, c, l, q) = 1 / (c + l*d + q*d^2).
-      Les: 10 svetlušiek a 2 lampy so žiarovkou. Učebňa: 4 stropné svetlá.
-   b) Smerové svetlo (DIRECTIONAL_LIGHT): len smer, bez polohy a bez útlmu.
-      Les: mesiac (model mesiaca je na oblohe v smere, odkiaľ svetlo ide).
-      Učebňa a scéna 8: slnko.
-   c) Reflektor (SPOT_LIGHT): bodové svetlo s kužeľom (dotLF, alpha, beta).
-   Každé svetlo má vlastnú lesklosť (shininess) a voľbu odlesku useBlinn:
-   Phong = pow(max(dot(v, r), 0), h), r = reflect(-l, n);
-   Blinn = pow(max(dot(n, h), 0), h), h = normalize(l + v).
-   Kláves B v lese prepína baterku Phong / Blinn.
+1. Splnené – Kubická Bézierova krivka:
+   a) Dynamická transformácia BezierSpline (dedí z Transformation, ako
+      ostatné transformácie v Composite). Bod krivky sa počíta maticovo
+      podľa cvičenia: P(t) = [t^3, t^2, t, 1] * A * B^T, kde A je Bézierova
+      matica 4x4 a B (mat4x3) obsahuje 4 riadiace body. Parameter t sa
+      v každom snímku zväčší o delta (t z <0, 1>, tam a späť).
+      Krivka č. 0 má 4 riadiace body, po nej letí raketa.
+   b) Riadiace body sú modré guľky (DrawableObject s ID). Klik na guľu ju
+      vyberie (picking cez stencil buffer), ďalší klik na zem ju presunie
+      na bod z glm::unProject, E/Q mení výšku. Krivka, dráha a riadiaci
+      polygón sa hneď prepočítajú.
 
-2. Splnené – Baterka hráča:
-   a) Posledné svetlo v poli je reflektor, ktorý v každom snímku dostane
-      pozíciu kamery (eye) a smer pohľadu (target). Kláves F ju zapína
-      (numberOfLights sa zmenší o 1). Baterka je v lese aj v učebni.
-   b) Kláves G prepína 3 spôsoby zoslabovania k okraju kužeľa
-      (dotLF = kosínus uhla medzi osou kužeľa a smerom k fragmentu,
-      alpha = kosínus vonkajšieho uhla, beta = kosínus vnútorného uhla):
-        0 – ostrý okraj: intens = dotLF > alpha ? 1 : 0 (cvičenie 10),
-        1 – lineárne od stredu: intens = (dotLF - alpha) / (1 - alpha)
-            (normalizačný vzorec, prednáška 9),
-        2 – mäkký okraj: intens = clamp((dotLF - alpha) / (beta - alpha), 0, 1)
-            (prednáška 9).
-      Klávesy + / - menia vonkajší uhol (6° – 40°), vnútorný je 60 %.
-      Najprirodzenejšie pôsobí mäkký okraj (2) s uhlom okolo 15°.
+2. Splnené – Bézierova spline krivka:
+   a) Ten istý BezierSpline s viac bodmi: n kubických segmentov,
+      segment s používa body P3s, P3s+1, P3s+2, P3s+3 (spoločný koncový
+      bod). Globálny parameter t z <0, n>: celá časť = číslo segmentu,
+      desatinná časť = lokálne t. Krivka č. 1 je uzavretá spline zo
+      4 segmentov (body na kružnici, rôzna výška), raketa letí dookola.
+      Dráha je vykreslená malými guľkami (cca 60 bodov na segment)
+      a tenšími guľkami aj riadiaci polygón.
 
-3. Splnené – Demonštračná scéna: nočný les s hrou "Chyť svetlušky":
-   a) Hra: s baterkou hľadáš svetlušky v lese a klikom ich chytáš
-      (picking cez stencil buffer z cvičenia 9). Chytená svetluška zmizne
-      aj so svojím svetlom, konzola vypíše "Firefly caught! 3 / 10",
-      po chytení všetkých "All fireflies caught - you win!".
-   b) Svetlá: 10 svetlušiek s náhodným pohybom (RandomMovement – letí po
-      úsečke P(t) = A + (B - A) * t k náhodnému cieľu, pri t = 1 si vyberie
-      nový), 2 lampy so žiarovkou (žiarovka = malá guľa s konštantným
-      shaderom a bodové svetlo teplej farby), mesiac (smerové),
-      baterka (reflektor).
-      Spolu 14 svetiel.
-   c) Vzhľad: les s 80 stromami a 60 kríkmi, nízky ambient (0,15), teplé
-      svetlušky a lampy, studená modrastá baterka a mesiac, útlm svetiel
-      nastavený podľa veľkosti scény (svetlušky malý dosah, lampy väčší).
-   Učebňa: visiace lampy odstránené, 4 stropné bodové svetlá
-   (útlm 1, 0.09, 0.032), slnko cez okno, F = noc s baterkou.
+3. Splnené – Derivácia a natočenie objektu:
+   a) Tečný vektor P'(t) = [3t^2, 2t, 1, 0] * A * B^T. Z neho sa vytvorí
+      báza forward = normalize(P'), right = normalize(up x forward),
+      up = forward x right a rotačná matica so stĺpcami (right, up,
+      forward). Raketa (nos v osi +z) sa tak natáča v smere pohybu.
+      Kláves C mení spojitosť v spojoch spline:
+        C0 – segmenty majú len spoločný bod, tečna sa v spoji láme
+             (raketa sa v spoji náhle otočí),
+        G1 – riadiace body okolo spoja ležia na priamke, smer tečny je
+             rovnaký, veľkosť rôzna (otočenie plynulé, mení sa rýchlosť),
+        C1 – P3k+1 = 2 * P3k - P3k-1, rovnaký smer aj veľkosť tečny
+             (plynulý pohyb aj rýchlosť).
+      Pri presune riadiaceho bodu sa podľa zvolenej spojitosti upraví
+      druhý bod pri spoji.
 
-Poznámka: Časť kódu vznikla s pomocou AI (Claude). Model lampy je z Kenney
-Furniture Kit (kenney.nl, CC0), farby boli skriptom (vygenerovaný AI)
-prevedené do textúry lamp_palette.png.
+4. Splnené – Instancing:
+   a) Trieda InstancedObject vytvorí VBO s modelovými maticami všetkých
+      inštancií. Model::setInstanceBuffer ich pripojí do VAO ako atribúty
+      4–7 (mat4 = 4 x vec4) s glVertexAttribDivisor(i, 1) a kreslí sa
+      jedným volaním glDrawArraysInstanced. Vertex shader číta
+      layout (location = 4) in mat4 instanceMatrix, normálovú maticu
+      počíta v shaderi. Scéna 0: 10 000 modelov trávy a 1 000 stromov
+      (strom má ~93 000 vrcholov) = 2 draw cally. Aj dráha kriviek
+      (stovky guliek) sa kreslí jedným instancovaným volaním.
+      Počty sú v BezierScene.cpp (TREE_COUNT, GRASS_COUNT).
+
+Poznámka: Časť kódu vznikla s pomocou AI (Claude). Model rakety je
+z voľne dostupného modelu (prevod skriptom z Blendera).

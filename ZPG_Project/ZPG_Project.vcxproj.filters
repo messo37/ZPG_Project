@@ -49,6 +49,9 @@
     <Filter Include="resources\shaders\skybox">
       <UniqueIdentifier>{7157b0a0-5f9c-511a-a42a-b361e9de3a6a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="resources\shaders\skydome">
+      <UniqueIdentifier>{7f915f6f-70be-47e1-badb-d625e13ad64a}</UniqueIdentifier>
+    </Filter>
     <Filter Include="resources\shaders\solar_system">
       <UniqueIdentifier>{f847ddfe-fbca-5337-aea7-50490228d494}</UniqueIdentifier>
     </Filter>
@@ -109,11 +112,23 @@
     <ClCompile Include="src\rendering\Skybox.cpp">
       <Filter>src\rendering</Filter>
     </ClCompile>
+    <ClCompile Include="src\rendering\Skydome.cpp">
+      <Filter>src\rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rendering\InstancedObject.cpp">
+      <Filter>src\rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rendering\Material.cpp">
+      <Filter>src\rendering</Filter>
+    </ClCompile>
     <ClCompile Include="src\rendering\Light.cpp">
       <Filter>src\rendering</Filter>
     </ClCompile>
     <ClCompile Include="src\rendering\Texture.cpp">
       <Filter>src\rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\BezierScene.cpp">
+      <Filter>src\scenes</Filter>
     </ClCompile>
     <ClCompile Include="src\scenes\ClassroomScene.cpp">
       <Filter>src\scenes</Filter>
@@ -151,10 +166,10 @@
     <ClCompile Include="src\transformations\RandomMovement.cpp">
       <Filter>src\transformations</Filter>
     </ClCompile>
-    <ClCompile Include="src\transformations\LineMovement.cpp">
+    <ClCompile Include="src\transformations\BezierSpline.cpp">
       <Filter>src\transformations</Filter>
     </ClCompile>
-    <ClCompile Include="src\transformations\Bounce.cpp">
+    <ClCompile Include="src\transformations\LineMovement.cpp">
       <Filter>src\transformations</Filter>
     </ClCompile>
     <ClCompile Include="src\transformations\CompositeTest.cpp">
@@ -210,11 +225,23 @@
     <ClInclude Include="include\rendering\Skybox.h">
       <Filter>include\rendering</Filter>
     </ClInclude>
+    <ClInclude Include="include\rendering\Skydome.h">
+      <Filter>include\rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="include\rendering\InstancedObject.h">
+      <Filter>include\rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="include\rendering\Material.h">
+      <Filter>include\rendering</Filter>
+    </ClInclude>
     <ClInclude Include="include\rendering\Light.h">
       <Filter>include\rendering</Filter>
     </ClInclude>
     <ClInclude Include="include\rendering\Texture.h">
       <Filter>include\rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="include\scenes\BezierScene.h">
+      <Filter>include\scenes</Filter>
     </ClInclude>
     <ClInclude Include="include\scenes\ClassroomScene.h">
       <Filter>include\scenes</Filter>
@@ -252,10 +279,10 @@
     <ClInclude Include="include\transformations\RandomMovement.h">
       <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="include\transformations\LineMovement.h">
+    <ClInclude Include="include\transformations\BezierSpline.h">
       <Filter>include\transformations</Filter>
     </ClInclude>
-    <ClInclude Include="include\transformations\Bounce.h">
+    <ClInclude Include="include\transformations\LineMovement.h">
       <Filter>include\transformations</Filter>
     </ClInclude>
     <ClInclude Include="include\transformations\CompositeTest.h">
@@ -386,8 +413,14 @@
     <None Include="resources\shaders\skybox\skybox.frag">
       <Filter>resources\shaders\skybox</Filter>
     </None>
+    <None Include="resources\shaders\skydome\skydome.frag">
+      <Filter>resources\shaders\skydome</Filter>
+    </None>
     <None Include="resources\shaders\skybox\skybox.vert">
       <Filter>resources\shaders\skybox</Filter>
+    </None>
+    <None Include="resources\shaders\skydome\skydome.vert">
+      <Filter>resources\shaders\skydome</Filter>
     </None>
     <None Include="resources\shaders\solar_system\blinn.frag">
       <Filter>resources\shaders\solar_system</Filter>

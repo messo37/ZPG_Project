@@ -1,5 +1,6 @@
 #include <observer/Subject.h>
 
+// Observer pattern: Subject (camera) keeps a list of observers (shader programs)
 void Subject::attach(Observer* observer)
 {
     for (Observer* o : observers)
@@ -24,6 +25,7 @@ void Subject::detach(Observer* observer)
     }
 }
 
+// Every observer gets the message that the subject has changed
 void Subject::notifyAll()
 {
     for (Observer* observer : observers)

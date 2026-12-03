@@ -19,6 +19,7 @@ ShaderProgram::ShaderProgram(const char* vertexFile, const char* fragmentFile)
     Shader fragmentShader;
     fragmentShader.load(fragmentFile, GL_FRAGMENT_SHADER);
 
+    // Shader program = vertex shader + fragment shader linked together
     programID = glCreateProgram();
     glAttachShader(programID, vertexShader.getID());
     glAttachShader(programID, fragmentShader.getID());
@@ -43,6 +44,7 @@ ShaderProgram::~ShaderProgram()
     }
 }
 
+// Use this program and send the camera matrices
 void ShaderProgram::setShaderProgram()
 {
     glUseProgram(programID);
@@ -119,6 +121,7 @@ void ShaderProgram::send(const char* name, int value)
     glUniform1i(location, value);
 }
 
+// Observer: the camera has changed, keep its new matrices
 void ShaderProgram::notify(Subject* subject)
 {
     Camera* camera = dynamic_cast<Camera*>(subject);

@@ -14,7 +14,6 @@ Light::Light(int type, glm::vec4 diffuse, glm::vec4 specular)
     quadraticAttenuation = 0.0f;
     innerAngle = 10.0f;
     outerAngle = 15.0f;
-    shininess = 32.0f;
     useBlinn = 0;
 }
 
@@ -31,6 +30,7 @@ void Light::setCone(float innerAngle, float outerAngle)
     this->outerAngle = outerAngle;
 }
 
+// Sends the light to the shader as lights[index] (struct Light in the fragment shader)
 void Light::send(ShaderProgram* shader, int index)
 {
     std::string name = "lights[" + std::to_string(index) + "].";
@@ -43,8 +43,8 @@ void Light::send(ShaderProgram* shader, int index)
     shader->send((name + "constantAttenuation").c_str(), constantAttenuation);
     shader->send((name + "linearAttenuation").c_str(), linearAttenuation);
     shader->send((name + "quadraticAttenuation").c_str(), quadraticAttenuation);
+    // cos of the angle, in the shader it is compared with dotLF
     shader->send((name + "innerCutoff").c_str(), glm::cos(glm::radians(innerAngle)));
     shader->send((name + "outerCutoff").c_str(), glm::cos(glm::radians(outerAngle)));
-    shader->send((name + "shininess").c_str(), shininess);
     shader->send((name + "useBlinn").c_str(), useBlinn);
 }

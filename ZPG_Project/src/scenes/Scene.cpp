@@ -11,6 +11,7 @@ Scene::Scene()
 {
     camera = new Camera();
     skybox = nullptr;
+    skydome = nullptr;
     outlineShader = nullptr;
     selectedObject = nullptr;
     mode = 0;
@@ -43,6 +44,7 @@ void Scene::addObject(DrawableObject* object)
         printf("Warning: no free ID, object cannot be selected\n");
     }
 
+    // Shader of the object observes the camera (Observer)
     objects.push_back(object);
     camera->attach(object->getShaderProgram());
 }
@@ -98,6 +100,12 @@ void Scene::setSkybox(Skybox* skybox)
     camera->attach(skybox->getShaderProgram());
 }
 
+void Scene::setSkydome(Skydome* skydome)
+{
+    this->skydome = skydome;
+    camera->attach(skydome->getShaderProgram());
+}
+
 void Scene::setOutlineShader(ShaderProgram* outlineShader)
 {
     this->outlineShader = outlineShader;
@@ -116,24 +124,33 @@ void Scene::draw()
         movement->update();
     }
 
+    // Skybox / skydome first, they do not write to the depth buffer
     if (skybox != nullptr)
     {
         glStencilFunc(GL_ALWAYS, 0, 0xFF);
         skybox->draw();
     }
+    if (skydome != nullptr)
+    {
+        glStencilFunc(GL_ALWAYS, 0, 0xFF);
+        skydome->draw();
+    }
 
+    // Picking: ID of the object is written to the stencil buffer
     for (DrawableObject* object : objects)
     {
         glStencilFunc(GL_ALWAYS, object->getID(), 0xFF);
         object->draw();
     }
 
+    // Selected object is highlighted
     if (selectedObject != nullptr && outlineShader != nullptr)
     {
         selectedObject->drawOutline(outlineShader);
     }
 }
 
+// I = mode: 0 select, 1 insert copy, 2 moving copy; O = stop skybox; DELETE = delete selected object
 void Scene::onKey(int key)
 {
     if (key == GLFW_KEY_I)
@@ -143,6 +160,10 @@ void Scene::onKey(int key)
         pointCount = 0;
         printf("Mode: %s\n", modeNames[mode]);
     }
+    else if (key == GLFW_KEY_O && skybox != nullptr)
+    {
+        skybox->toggleFollowCamera();
+    }
     else if (key == GLFW_KEY_DELETE && selectedObject != nullptr)
     {
         printf("Deleted object with ID %d\n", selectedObject->getID());
@@ -150,6 +171,7 @@ void Scene::onKey(int key)
     }
 }
 
+// id = stencil index of the clicked object, worldPosition = clicked point (unProject)
 void Scene::onClick(int id, glm::vec3 worldPosition)
 {
     if (mode == 0)
@@ -219,6 +241,7 @@ void Scene::insertCopy(glm::vec3 position)
 
 void Scene::insertMovingCopy(glm::vec3 start, glm::vec3 end)
 {
+    // Copy moves along the line from start to end (LineMovement)
     glm::mat4 matrix = selectedObject->getMatrix();
     matrix[3] = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
 

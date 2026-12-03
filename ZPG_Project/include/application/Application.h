@@ -39,9 +39,16 @@ private:
 
     ShaderProgram* textureShader;
     ShaderProgram* skyboxShader;
+    ShaderProgram* skydomeShader;
     ShaderProgram* classroomShader;
     ShaderProgram* outlineShader;
     ShaderProgram* lampShader;
+    ShaderProgram* bezierGroundShader;
+    ShaderProgram* bezierTreeShader;
+    ShaderProgram* bezierBushShader;
+    ShaderProgram* pointShader;
+    ShaderProgram* trailShader;
+    ShaderProgram* shipShader;
 
     Model* squareModel;
     Model* triangleModel;
@@ -60,7 +67,12 @@ private:
     Model* fionaModel;
     Model* toiletModel;
     Model* skyboxModel;
+    Model* skydomeModel;
     Model* lampModel;
+    Model* treeInstancedModel;
+    Model* bushInstancedModel;
+    Model* trailModel;
+    Model* polygonModel;
 
     Texture* woodTexture;
     Texture* shrekTexture;
@@ -69,6 +81,8 @@ private:
     Texture* lampTexture;
     CubeMap* skyCubeMap;
     Skybox* skybox;
+    Skydome* skydome;
+    Texture* skydomeTexture;
 
     std::vector<Scene*> scenes;
     int currentScene;

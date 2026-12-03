@@ -34,7 +34,9 @@ glm::mat4 DrawableObject::getMatrix()
 
 DrawableObject* DrawableObject::createCopy(std::shared_ptr<Transformation> transformation)
 {
-    return new DrawableObject(model, shaderProgram, transformation, texture);
+    DrawableObject* copy = new DrawableObject(model, shaderProgram, transformation, texture);
+    copy->setMaterial(material);
+    return copy;
 }
 
 void DrawableObject::setID(int id)
@@ -42,13 +44,20 @@ void DrawableObject::setID(int id)
     this->id = id;
 }
 
+void DrawableObject::setMaterial(Material material)
+{
+    this->material = material;
+}
+
 void DrawableObject::draw()
 {
     shaderProgram->setShaderProgram();
     glm::mat4 modelMatrix = transformation->getMatrix();
+    // Normal matrix N = (M^-1)^T, normals stay perpendicular after scaling
     glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(modelMatrix)));
     shaderProgram->send("modelMatrix", modelMatrix);
     shaderProgram->send("normalMatrix", normalMatrix);
+    material.send(shaderProgram);
     if (texture != nullptr)
     {
         texture->bind();
@@ -58,6 +67,7 @@ void DrawableObject::draw()
     shaderProgram->stop();
 }
 
+// Highlight of the selected object: model drawn again as lines
 void DrawableObject::drawOutline(ShaderProgram* outlineShader)
 {
     outlineShader->setShaderProgram();

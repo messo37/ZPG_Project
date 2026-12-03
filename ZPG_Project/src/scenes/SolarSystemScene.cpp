@@ -7,6 +7,8 @@
 
 SolarSystemScene::SolarSystemScene(Model* sun, Model* earth, Model* moon, Model* spaceship, ShaderProgram* sunShader, ShaderProgram* earthShader, ShaderProgram* moonShader)
 {
+    // Composite: Earth = orbit around the Sun * own rotation * scale,
+    // Moon = Earth orbit * orbit around the Earth * own rotation * scale
     std::shared_ptr<TransformationComposite> sunTransformation = std::make_shared<TransformationComposite>();
     sunTransformation->add(std::make_shared<DynamicRotate>(50.0f, 0.0f, 1.0f, 0.0f));
     sunTransformation->add(std::make_shared<Scale>(0.25f));

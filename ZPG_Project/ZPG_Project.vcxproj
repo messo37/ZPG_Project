@@ -30,9 +30,13 @@
     <ClCompile Include="src\rendering\Shader.cpp" />
     <ClCompile Include="src\rendering\ShaderProgram.cpp" />
     <ClCompile Include="src\rendering\Skybox.cpp" />
+    <ClCompile Include="src\rendering\Skydome.cpp" />
     <ClCompile Include="src\rendering\Texture.cpp" />
     <ClCompile Include="src\rendering\Light.cpp" />
+    <ClCompile Include="src\rendering\InstancedObject.cpp" />
+    <ClCompile Include="src\rendering\Material.cpp" />
     <ClCompile Include="src\scenes\ClassroomScene.cpp" />
+    <ClCompile Include="src\scenes\BezierScene.cpp" />
     <ClCompile Include="src\scenes\ClockScene.cpp" />
     <ClCompile Include="src\scenes\ForestScene.cpp" />
     <ClCompile Include="src\scenes\LightingSpheresScene.cpp" />
@@ -42,8 +46,8 @@
     <ClCompile Include="src\scenes\TexturedScene.cpp" />
     <ClCompile Include="src\scenes\TransformationScene.cpp" />
     <ClCompile Include="src\scenes\TriangleScene.cpp" />
-    <ClCompile Include="src\transformations\Bounce.cpp" />
     <ClCompile Include="src\transformations\LineMovement.cpp" />
+    <ClCompile Include="src\transformations\BezierSpline.cpp" />
     <ClCompile Include="src\transformations\RandomMovement.cpp" />
     <ClCompile Include="src\transformations\MatrixTransformation.cpp" />
     <ClCompile Include="src\transformations\CompositeTest.cpp" />
@@ -65,9 +69,13 @@
     <ClInclude Include="include\rendering\Model.h" />
     <ClInclude Include="include\rendering\ShaderProgram.h" />
     <ClInclude Include="include\rendering\Skybox.h" />
+    <ClInclude Include="include\rendering\Skydome.h" />
     <ClInclude Include="include\rendering\Texture.h" />
     <ClInclude Include="include\rendering\Light.h" />
+    <ClInclude Include="include\rendering\InstancedObject.h" />
+    <ClInclude Include="include\rendering\Material.h" />
     <ClInclude Include="include\scenes\ClassroomScene.h" />
+    <ClInclude Include="include\scenes\BezierScene.h" />
     <ClInclude Include="include\scenes\ClockScene.h" />
     <ClInclude Include="include\scenes\ForestScene.h" />
     <ClInclude Include="include\scenes\LightingSpheresScene.h" />
@@ -77,8 +85,8 @@
     <ClInclude Include="include\scenes\TexturedScene.h" />
     <ClInclude Include="include\scenes\TransformationScene.h" />
     <ClInclude Include="include\scenes\TriangleScene.h" />
-    <ClInclude Include="include\transformations\Bounce.h" />
     <ClInclude Include="include\transformations\LineMovement.h" />
+    <ClInclude Include="include\transformations\BezierSpline.h" />
     <ClInclude Include="include\transformations\RandomMovement.h" />
     <ClInclude Include="include\transformations\MatrixTransformation.h" />
     <ClInclude Include="include\transformations\CompositeTest.h" />
@@ -126,6 +134,8 @@
     <None Include="resources\shaders\lighting_spheres\phong.frag" />
     <None Include="resources\shaders\skybox\skybox.frag" />
     <None Include="resources\shaders\skybox\skybox.vert" />
+    <None Include="resources\shaders\skydome\skydome.vert" />
+    <None Include="resources\shaders\skydome\skydome.frag" />
     <None Include="resources\shaders\solar_system\blinn.frag" />
     <None Include="resources\shaders\solar_system\constant.frag" />
     <None Include="resources\shaders\solar_system\phong.frag" />

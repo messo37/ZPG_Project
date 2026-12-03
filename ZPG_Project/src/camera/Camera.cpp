@@ -13,6 +13,9 @@ Camera::Camera()
     setPosition(glm::vec3(0.0f, 0.0f, 2.0f), 90.0f, 270.0f);
 }
 
+// Every change of the camera calls notifyAll(), shaders get new matrices (Observer)
+
+// Target (view direction) from spherical coordinates, alpha = from the y axis, fi = around the y axis
 void Camera::updateTarget()
 {
     float a = glm::radians(alpha);
@@ -75,11 +78,13 @@ glm::vec3 Camera::getTarget()
     return target;
 }
 
+// View matrix: camera at eye looks at eye + target
 glm::mat4 Camera::getCamera()
 {
     return glm::lookAt(eye, eye + target, up);
 }
 
+// Projection matrix: perspective (field of view, aspect ratio, near, far)
 glm::mat4 Camera::getProjection()
 {
     return glm::perspective(glm::radians(fov), aspect, 0.1f, 100.0f);
@@ -97,6 +102,7 @@ void Camera::toBack(float deltaTime)
     notifyAll();
 }
 
+// Left and right = cross product of the view direction and the up vector
 void Camera::toLeft(float deltaTime)
 {
     eye -= glm::normalize(glm::cross(target, up)) * speed * deltaTime;
@@ -112,6 +118,7 @@ void Camera::toRight(float deltaTime)
 void Camera::rotate(float deltaAlpha, float deltaFi)
 {
     alpha += deltaAlpha;
+    // alpha stays in <1, 179> so the camera can not turn upside down
     fi += deltaFi;
 
     if (alpha < 1.0f)

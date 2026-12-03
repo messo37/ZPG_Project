@@ -40,7 +40,13 @@ ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, Model* clock, 
     std::shared_ptr<TransformationComposite> groundTransformation = std::make_shared<TransformationComposite>();
     groundTransformation->add(std::make_shared<Translate>(0.0f, -0.7f, 0.0f));
     groundTransformation->add(std::make_shared<Scale>(3.0f, 1.0f, 2.0f));
-    addObject(new DrawableObject(ground, groundShader, groundTransformation));
+    // Materials: ra, rd, rs, h (grass and leaves are matte, almost no specular highlight)
+    Material grassMaterial(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(0.2f), 16.0f);
+    Material leafMaterial(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(0.5f), 16.0f);
+
+    DrawableObject* groundObject = new DrawableObject(ground, groundShader, groundTransformation);
+    groundObject->setMaterial(grassMaterial);
+    addObject(groundObject);
 
     // Forest has at least 74 trees (lecture)
     for (int i = 0; i < 80; i++)
@@ -49,7 +55,9 @@ ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, Model* clock, 
         transformation->add(std::make_shared<Translate>(randomFloat(-2.8f, 2.8f), -0.7f, randomFloat(-1.8f, 1.8f)));
         transformation->add(std::make_shared<Rotate>(randomFloat(0.0f, 360.0f), 0.0f, 1.0f, 0.0f));
         transformation->add(std::make_shared<Scale>(randomFloat(0.05f, 0.09f)));
-        addObject(new DrawableObject(tree, treeShader, transformation));
+        DrawableObject* treeObject = new DrawableObject(tree, treeShader, transformation);
+        treeObject->setMaterial(leafMaterial);
+        addObject(treeObject);
     }
 
     for (int i = 0; i < 60; i++)
@@ -58,7 +66,9 @@ ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, Model* clock, 
         transformation->add(std::make_shared<Translate>(randomFloat(-2.9f, 2.9f), -0.7f, randomFloat(-1.9f, 1.9f)));
         transformation->add(std::make_shared<Rotate>(randomFloat(0.0f, 360.0f), 0.0f, 1.0f, 0.0f));
         transformation->add(std::make_shared<Scale>(randomFloat(0.15f, 0.3f)));
-        addObject(new DrawableObject(bush, bushShader, transformation));
+        DrawableObject* bushObject = new DrawableObject(bush, bushShader, transformation);
+        bushObject->setMaterial(leafMaterial);
+        addObject(bushObject);
     }
 
     std::shared_ptr<TransformationComposite> clockTransformation = std::make_shared<TransformationComposite>();
@@ -83,7 +93,6 @@ ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, Model* clock, 
 
         Light fireflyLight(POINT_LIGHT, glm::vec4(1.0f, 0.8f, 0.3f, 1.0f), glm::vec4(0.5f, 0.4f, 0.15f, 1.0f));
         fireflyLight.setAttenuation(1.0f, 3.0f, 20.0f);
-        fireflyLight.shininess = 16.0f;
         lights.push_back(fireflyLight);
     }
 
@@ -96,7 +105,6 @@ ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, Model* clock, 
 
     Light moonLight(DIRECTIONAL_LIGHT, glm::vec4(0.12f, 0.12f, 0.22f, 1.0f), glm::vec4(0.06f, 0.06f, 0.11f, 1.0f));
     moonLight.direction = glm::normalize(-moonPosition);
-    moonLight.shininess = 16.0f;
     lights.push_back(moonLight);
 
     // Street lamps with a bulb = point lights
@@ -107,7 +115,6 @@ ForestScene::ForestScene(Model* tree, Model* bush, Model* ground, Model* clock, 
     Light flashlight(SPOT_LIGHT, glm::vec4(0.8f, 0.85f, 1.0f, 1.0f), glm::vec4(0.4f, 0.425f, 0.5f, 1.0f));
     flashlight.setAttenuation(1.0f, 0.1f, 0.05f);
     flashlight.setCone(8.0f, 15.0f);
-    flashlight.shininess = 16.0f;
     lights.push_back(flashlight);
 
     for (ShaderProgram* shader : litShaders)
@@ -138,7 +145,6 @@ void ForestScene::addLamp(Model* lamp, ShaderProgram* lampShader, Texture* lampT
     Light bulb(POINT_LIGHT, glm::vec4(1.0f, 0.75f, 0.4f, 1.0f), glm::vec4(0.3f, 0.22f, 0.12f, 1.0f));
     bulb.position = glm::vec4(bulbPosition, 1.0f);
     bulb.setAttenuation(1.0f, 1.0f, 3.0f);
-    bulb.shininess = 16.0f;
     lights.push_back(bulb);
 }
 
@@ -212,7 +218,7 @@ void ForestScene::onKey(int key)
     {
         // Phong vs. Blinn specular for the flashlight
         flashlight.useBlinn = 1 - flashlight.useBlinn;
-        printf("Flashlight specular: %s (shininess %.0f)\n", flashlight.useBlinn == 1 ? "Blinn" : "Phong", flashlight.shininess);
+        printf("Flashlight specular: %s\n", flashlight.useBlinn == 1 ? "Blinn" : "Phong");
     }
     else if (key == GLFW_KEY_G)
     {

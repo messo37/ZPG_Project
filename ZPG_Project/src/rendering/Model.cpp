@@ -137,3 +137,24 @@ void Model::draw()
     glDrawArrays(GL_TRIANGLES, 0, vertexCount); // mode, first, count
     glBindVertexArray(0);
 }
+
+void Model::setInstanceBuffer(unsigned int VBO2)
+{
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO2);
+
+    // Instance position (vec3), location 4 (lecture uses 3, here 3 = uv)
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    // divisor 1 = the value changes for every instance, not for every vertex
+    glVertexAttribDivisor(4, 1);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+}
+
+void Model::drawInstanced(int instanceCount)
+{
+    glBindVertexArray(VAO);
+    glDrawArraysInstanced(GL_TRIANGLES, 0, vertexCount, instanceCount); // mode, first, count, instances
+}

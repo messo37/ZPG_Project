@@ -2,6 +2,7 @@
 
 #include <rendering/DrawableObject.h>
 #include <rendering/Skybox.h>
+#include <rendering/Skydome.h>
 #include <camera/Camera.h>
 #include <transformations/LineMovement.h>
 #include <memory>
@@ -14,6 +15,7 @@ protected:
     std::vector<DrawableObject*> objects;
     Camera* camera;
     Skybox* skybox;
+    Skydome* skydome;
     ShaderProgram* outlineShader;
     DrawableObject* selectedObject;
 
@@ -35,6 +37,7 @@ public:
     void removeObject(DrawableObject* object);
     DrawableObject* findObject(int id);
     void setSkybox(Skybox* skybox);
+    void setSkydome(Skydome* skydome);
     void setOutlineShader(ShaderProgram* outlineShader);
     Camera* getCamera();
 

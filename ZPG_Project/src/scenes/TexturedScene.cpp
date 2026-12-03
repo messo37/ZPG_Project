@@ -12,7 +12,10 @@ TexturedScene::TexturedScene(Model* plain, Model* shrek, Model* fiona, Model* to
 
     std::shared_ptr<TransformationComposite> floorTransformation = std::make_shared<TransformationComposite>();
     floorTransformation->add(std::make_shared<Scale>(4.0f, 1.0f, 3.0f));
-    addObject(new DrawableObject(plain, textureShader, floorTransformation, woodTexture));
+    // Materials: ra, rd, rs, h (wooden floor is matte, the toilet is glossy ceramics)
+    DrawableObject* floor = new DrawableObject(plain, textureShader, floorTransformation, woodTexture);
+    floor->setMaterial(Material(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(0.3f), 16.0f));
+    addObject(floor);
 
     std::shared_ptr<TransformationComposite> shrekTransformation = std::make_shared<TransformationComposite>();
     shrekTransformation->add(std::make_shared<Translate>(-2.2f, 0.0f, 0.5f));
@@ -21,7 +24,9 @@ TexturedScene::TexturedScene(Model* plain, Model* shrek, Model* fiona, Model* to
     std::shared_ptr<TransformationComposite> toiletTransformation = std::make_shared<TransformationComposite>();
     toiletTransformation->add(std::make_shared<Translate>(0.0f, 0.0f, -1.0f));
     toiletTransformation->add(std::make_shared<Scale>(0.8f));
-    addObject(new DrawableObject(toilet, textureShader, toiletTransformation, toiletTexture));
+    DrawableObject* toiletObject = new DrawableObject(toilet, textureShader, toiletTransformation, toiletTexture);
+    toiletObject->setMaterial(Material(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(1.0f), 128.0f));
+    addObject(toiletObject);
 
     std::shared_ptr<TransformationComposite> fionaTransformation = std::make_shared<TransformationComposite>();
     fionaTransformation->add(std::make_shared<Translate>(2.2f, 0.0f, 0.5f));

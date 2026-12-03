@@ -3,6 +3,7 @@
 #include <rendering/Model.h>
 #include <rendering/ShaderProgram.h>
 #include <rendering/Texture.h>
+#include <rendering/Material.h>
 #include <transformations/Transformation.h>
 #include <memory>
 
@@ -13,6 +14,7 @@ private:
     ShaderProgram* shaderProgram;
     std::shared_ptr<Transformation> transformation;
     Texture* texture;
+    Material material;
     int id;
 
 public:
@@ -24,6 +26,7 @@ public:
     glm::mat4 getMatrix();
     DrawableObject* createCopy(std::shared_ptr<Transformation> transformation);
     void setID(int id);
+    void setMaterial(Material material);
     void draw();
     void drawOutline(ShaderProgram* outlineShader);
 };

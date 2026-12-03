@@ -15,29 +15,18 @@ ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader
 {
     this->shader = shader;
     this->clockShader = clockShader;
-    flashlightOn = 0;
 
     camera->setPosition(glm::vec3(3.2f, 1.7f, 7.0f), 98.0f, 220.0f);
     setSkybox(skybox);
 
-    // Ceiling lights built into the ceiling = 4 point lights
-    for (int i = 0; i < 4; i++)
-    {
-        Light ceilingLight(POINT_LIGHT, glm::vec4(0.4f, 0.4f, 0.4f, 1.0f), glm::vec4(0.1f, 0.1f, 0.1f, 1.0f));
-        ceilingLight.position = glm::vec4(i < 2 ? -1.2f : 1.2f, 2.5f, i % 2 == 0 ? 2.0f : 5.2f, 1.0f);
-        ceilingLight.setAttenuation(1.0f, 0.09f, 0.032f);
-        lights.push_back(ceilingLight);
-    }
-
-    Light sun(DIRECTIONAL_LIGHT, glm::vec4(0.25f, 0.25f, 0.2f, 1.0f), glm::vec4(0.075f, 0.075f, 0.06f, 1.0f));
+    // Daylight: the sun shines through the window (directional light) + ambient light
+    Light sun(DIRECTIONAL_LIGHT, glm::vec4(0.6f, 0.6f, 0.55f, 1.0f), glm::vec4(0.2f, 0.2f, 0.18f, 1.0f));
     sun.direction = glm::vec3(-0.5f, -0.8f, -0.3f);
-    lights.push_back(sun);
-
-    // Flashlight is the last light
-    Light flashlight(SPOT_LIGHT, glm::vec4(0.8f, 0.85f, 1.0f, 1.0f), glm::vec4(0.24f, 0.255f, 0.3f, 1.0f));
-    flashlight.setAttenuation(1.0f, 0.09f, 0.032f);
-    flashlight.setCone(10.0f, 18.0f);
-    lights.push_back(flashlight);
+    shader->setShaderProgram();
+    sun.send(shader, 0);
+    shader->send("numberOfLights", 1);
+    shader->send("ambientStrength", 0.45f);
+    shader->stop();
 
     Model* classroom = loadModel("resources/models/eb408/eb408.obj");
     Model* door = loadModel("resources/models/eb408/door.obj");
@@ -60,13 +49,18 @@ ClassroomScene::ClassroomScene(ShaderProgram* shader, ShaderProgram* clockShader
     tableTexture = loadTexture("resources/models/eb408/table.png", 9);
     chairTexture = loadTexture("resources/models/eb408/chair.png", 10);
 
-    addObject(new DrawableObject(classroom, shader, std::make_shared<Scale>(1.0f), classroomTexture));
+    // Materials: ra, rd, rs, h (walls are matte, the whiteboard is glossy)
+    DrawableObject* classroomObject = new DrawableObject(classroom, shader, std::make_shared<Scale>(1.0f), classroomTexture);
+    classroomObject->setMaterial(Material(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(0.3f), 16.0f));
+    addObject(classroomObject);
 
     std::shared_ptr<Translate> doorPlace = std::make_shared<Translate>(-2.45f, 0.0f, 7.8f);
     addObject(new DrawableObject(door, shader, doorPlace, doorTexture));
     addObject(new DrawableObject(doorFrame, shader, doorPlace, doorTexture));
 
-    addObject(new DrawableObject(whiteboard, shader, std::make_shared<Translate>(-3.75f, 0.0f, 2.5f), whiteboardTexture));
+    DrawableObject* board = new DrawableObject(whiteboard, shader, std::make_shared<Translate>(-3.75f, 0.0f, 2.5f), whiteboardTexture);
+    board->setMaterial(Material(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(1.0f), 64.0f));
+    addObject(board);
 
     std::shared_ptr<TransformationComposite> clockTransformation = std::make_shared<TransformationComposite>();
     clockTransformation->add(std::make_shared<Translate>(-3.75f, 2.75f, 2.5f));
@@ -181,60 +175,5 @@ void ClassroomScene::draw()
     clockShader->send("seconds", (float)localTime->tm_sec);
     clockShader->stop();
 
-    Light& flashlight = lights[lights.size() - 1];
-    flashlight.position = glm::vec4(camera->getEye(), 1.0f);
-    flashlight.direction = camera->getTarget();
-
-    int numberOfLights = (int)lights.size();
-    if (flashlightOn == 0)
-    {
-        numberOfLights--;
-    }
-
-    shader->setShaderProgram();
-    for (int i = 0; i < numberOfLights; i++)
-    {
-        lights[i].send(shader, i);
-    }
-    shader->send("numberOfLights", numberOfLights);
-    shader->send("ambientStrength", flashlightOn == 1 ? 0.03f : 0.25f);
-    shader->stop();
-
     Scene::draw();
-}
-
-void ClassroomScene::onKey(int key)
-{
-    if (key == GLFW_KEY_F)
-    {
-        flashlightOn = 1 - flashlightOn;
-
-        // Flashlight on = night (ceiling lights dimmed, sun -> moon)
-        if (flashlightOn == 1)
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                lights[i].diffuse = glm::vec4(0.04f, 0.04f, 0.06f, 1.0f);
-                lights[i].specular = glm::vec4(0.01f, 0.01f, 0.015f, 1.0f);
-            }
-            lights[4].diffuse = glm::vec4(0.03f, 0.03f, 0.08f, 1.0f);
-            lights[4].specular = glm::vec4(0.01f, 0.01f, 0.024f, 1.0f);
-        }
-        else
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                lights[i].diffuse = glm::vec4(0.4f, 0.4f, 0.4f, 1.0f);
-                lights[i].specular = glm::vec4(0.1f, 0.1f, 0.1f, 1.0f);
-            }
-            lights[4].diffuse = glm::vec4(0.25f, 0.25f, 0.2f, 1.0f);
-            lights[4].specular = glm::vec4(0.075f, 0.075f, 0.06f, 1.0f);
-        }
-
-        printf("Classroom: flashlight %s\n", flashlightOn == 1 ? "on (night)" : "off (day)");
-    }
-    else
-    {
-        Scene::onKey(key);
-    }
 }

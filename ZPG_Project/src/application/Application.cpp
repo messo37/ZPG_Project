@@ -11,6 +11,7 @@
 #include <scenes/ClockScene.h>
 #include <scenes/TexturedScene.h>
 #include <scenes/ClassroomScene.h>
+#include <scenes/BezierScene.h>
 
 #include <resources/models/square.h>
 #include <resources/models/triangle.h>
@@ -87,9 +88,16 @@ Application::Application()
     clockShader = nullptr;
     textureShader = nullptr;
     skyboxShader = nullptr;
+    skydomeShader = nullptr;
     classroomShader = nullptr;
     outlineShader = nullptr;
     lampShader = nullptr;
+    bezierGroundShader = nullptr;
+    bezierTreeShader = nullptr;
+    bezierBushShader = nullptr;
+    pointShader = nullptr;
+    trailShader = nullptr;
+    shipShader = nullptr;
     squareModel = nullptr;
     triangleModel = nullptr;
     plainModel = nullptr;
@@ -107,7 +115,12 @@ Application::Application()
     fionaModel = nullptr;
     toiletModel = nullptr;
     skyboxModel = nullptr;
+    skydomeModel = nullptr;
     lampModel = nullptr;
+    treeInstancedModel = nullptr;
+    bushInstancedModel = nullptr;
+    trailModel = nullptr;
+    polygonModel = nullptr;
     woodTexture = nullptr;
     shrekTexture = nullptr;
     fionaTexture = nullptr;
@@ -115,6 +128,8 @@ Application::Application()
     lampTexture = nullptr;
     skyCubeMap = nullptr;
     skybox = nullptr;
+    skydome = nullptr;
+    skydomeTexture = nullptr;
     currentScene = 0;
 }
 
@@ -142,7 +157,12 @@ Application::~Application()
     delete fionaModel;
     delete toiletModel;
     delete skyboxModel;
+    delete skydomeModel;
     delete lampModel;
+    delete treeInstancedModel;
+    delete bushInstancedModel;
+    delete trailModel;
+    delete polygonModel;
     delete woodTexture;
     delete shrekTexture;
     delete fionaTexture;
@@ -150,6 +170,8 @@ Application::~Application()
     delete lampTexture;
     delete skyCubeMap;
     delete skybox;
+    delete skydome;
+    delete skydomeTexture;
     delete colorShader;
     delete normalShader;
     delete treeShader;
@@ -166,9 +188,16 @@ Application::~Application()
     delete clockShader;
     delete textureShader;
     delete skyboxShader;
+    delete skydomeShader;
     delete classroomShader;
     delete outlineShader;
     delete lampShader;
+    delete bezierGroundShader;
+    delete bezierTreeShader;
+    delete bezierBushShader;
+    delete pointShader;
+    delete trailShader;
+    delete shipShader;
     delete cameraController;
 
     if (window != nullptr)
@@ -247,9 +276,17 @@ void Application::createShaders()
 
     textureShader = new ShaderProgram("resources/shaders/textured/textured.vert", "resources/shaders/textured/textured.frag");
     skyboxShader = new ShaderProgram("resources/shaders/skybox/skybox.vert", "resources/shaders/skybox/skybox.frag");
+    skydomeShader = new ShaderProgram("resources/shaders/skydome/skydome.vert", "resources/shaders/skydome/skydome.frag");
     classroomShader = new ShaderProgram("resources/shaders/textured/textured.vert", "resources/shaders/textured/textured.frag");
     outlineShader = new ShaderProgram("resources/shaders/outline/outline.vert", "resources/shaders/outline/outline.frag");
     lampShader = new ShaderProgram("resources/shaders/textured/textured.vert", "resources/shaders/textured/textured.frag");
+
+    bezierGroundShader = new ShaderProgram("resources/shaders/forest/ground.vert", "resources/shaders/forest/forest.frag");
+    bezierTreeShader = new ShaderProgram("resources/shaders/bezier/tree_instanced.vert", "resources/shaders/forest/forest.frag");
+    bezierBushShader = new ShaderProgram("resources/shaders/bezier/bush_instanced.vert", "resources/shaders/forest/forest.frag");
+    pointShader = new ShaderProgram("resources/shaders/bezier/point.vert", "resources/shaders/bezier/trail.frag");
+    trailShader = new ShaderProgram("resources/shaders/bezier/trail_instanced.vert", "resources/shaders/bezier/trail.frag");
+    shipShader = new ShaderProgram("resources/shaders/solar_system/solar.vert", "resources/shaders/forest/forest.frag");
 }
 
 void Application::createModels()
@@ -305,6 +342,22 @@ void Application::createModels()
     skyboxModel = new Model();
     skyboxModel->loadObj("resources/models/skybox.obj");
 
+    skydomeModel = new Model();
+    skydomeModel->loadObj("resources/models/skydome.obj");
+
+    // Separate models for instancing (instance VBO is bound to the VAO)
+    treeInstancedModel = new Model();
+    treeInstancedModel->create(tree, sizeof(tree), 6, 3, -1);
+
+    bushInstancedModel = new Model();
+    bushInstancedModel->create(bushes, sizeof(bushes), 6, 3, -1);
+
+    trailModel = new Model();
+    trailModel->create(sphere, sizeof(sphere), 6, 3, -1);
+
+    polygonModel = new Model();
+    polygonModel->create(sphere, sizeof(sphere), 6, 3, -1);
+
     lampModel = new Model();
     lampModel->loadObj("resources/models/furniture/lampRoundFloor.obj");
 }
@@ -319,6 +372,10 @@ void Application::createTextures()
 
     skyCubeMap = new CubeMap("resources/textures/skybox", 4);
     skybox = new Skybox(skyboxModel, skyboxShader, skyCubeMap);
+
+    // Skydome: hemisphere with one sky texture (scene 0)
+    skydomeTexture = new Texture("resources/textures/skydome.jpg", 12);
+    skydome = new Skydome(skydomeModel, skydomeShader, skydomeTexture);
 }
 
 void Application::createScenes()
@@ -336,16 +393,22 @@ void Application::createScenes()
     scenes.push_back(new ClassroomScene(classroomShader, clockShader, wallClockModel,
         shrekModel, fionaModel, shrekTexture, fionaTexture, skybox));
 
+    BezierScene* bezierScene = new BezierScene(plainModel, treeInstancedModel, bushInstancedModel, sphereModel, trailModel, polygonModel, spaceshipModel,
+        bezierGroundShader, bezierTreeShader, bezierBushShader, pointShader, trailShader, shipShader);
+    bezierScene->setSkydome(skydome);
+    scenes.push_back(bezierScene);
+
     for (Scene* scene : scenes)
     {
         scene->setOutlineShader(outlineShader);
     }
 
-    printf("Keys: 1 = transformations, 2 = triangle, 3 = forest, 4 = login, 5 = solar system, 6 = lighting spheres, 7 = clock, 8 = textures, 9 = classroom EB408, ESC = exit\n");
-    printf("Keys: T = swap order (triangle), L = change shader (lighting spheres), F = flashlight (forest, classroom), G = flashlight cone type, +/- = flashlight angle, B = Phong/Blinn (forest)\n");
+    printf("Keys: 1 = transformations, 2 = triangle, 3 = forest, 4 = login, 5 = solar system, 6 = lighting spheres, 7 = clock, 8 = textures, 9 = classroom EB408, 0 = Bezier curves + instancing, ESC = exit\n");
+    printf("Keys: T = swap order (triangle), L = change shader (lighting spheres), F = flashlight (forest), G = flashlight cone type, +/- = flashlight angle, B = Phong/Blinn (forest)\n");
     printf("Tests (lighting spheres): N = normals, K = deform spheres, H = shininess 1/32, X = specular check, P = wide FOV, M = matrix with w = 5, U = attenuation\n");
     printf("Camera: W/S/A/D = move, arrows or right mouse button = look around\n");
-    printf("Mouse (all scenes): left click = select, DELETE = delete selected, I = mode (select / insert copy / moving copy A-B)\n");
+    printf("Mouse (all scenes): left click = select, DELETE = delete selected, I = mode (select / insert copy / moving copy A-B), O = stop/start skybox (scenes 8, 9)\n");
+    printf("Bezier (scene 0): click a control point, then click on the ground = move it, E/Q = up/down, C = continuity C0/G1/C1\n");
     printf("Game (forest): find the fireflies with the flashlight and catch them by clicking (select mode)\n");
 
     setScene(0);
@@ -357,7 +420,11 @@ void Application::onKey(int key)
     {
         glfwSetWindowShouldClose(window, GL_TRUE);
     }
-    else if (key >= GLFW_KEY_1 && key < GLFW_KEY_1 + (int)scenes.size())
+    else if (key == GLFW_KEY_0 && (int)scenes.size() >= 10)
+    {
+        setScene(9);
+    }
+    else if (key >= GLFW_KEY_1 && key < GLFW_KEY_1 + (int)scenes.size() && key <= GLFW_KEY_9)
     {
         setScene(key - GLFW_KEY_1);
     }

@@ -10,10 +10,12 @@ private:
     Model* model;
     ShaderProgram* shaderProgram;
     CubeMap* cubeMap;
+    int followCamera;
 
 public:
     Skybox(Model* model, ShaderProgram* shaderProgram, CubeMap* cubeMap);
 
     ShaderProgram* getShaderProgram();
+    void toggleFollowCamera();
     void draw();
 };

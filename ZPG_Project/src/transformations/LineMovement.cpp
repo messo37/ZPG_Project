@@ -11,6 +11,7 @@ LineMovement::LineMovement(glm::vec3 A, glm::vec3 B, float delta)
 
 void LineMovement::update()
 {
+    // t goes from 0 to 1 and back
     t += delta;
     if (t >= 1.0f || t <= 0.0f)
     {

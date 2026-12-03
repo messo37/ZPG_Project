@@ -9,5 +9,6 @@ private:
 
 public:
     Translate(float x, float y, float z);
+    void setTranslation(float x, float y, float z);
     glm::mat4 getMatrix() override;
 };

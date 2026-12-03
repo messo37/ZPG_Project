@@ -17,17 +17,26 @@ struct Light
     float quadraticAttenuation;
     float innerCutoff;
     float outerCutoff;
-    float shininess;
     int useBlinn;
 };
 
 in vec3 vertexColor;
+// Material of the object (lecture): ra, rd, rs = reflection coefficients, h = shininess
+struct Material
+{
+    vec3 ra;
+    vec3 rd;
+    vec3 rs;
+    float h;
+};
+
 in vec3 worldPosition;
 in vec3 worldNormal;
 
 uniform Light lights[MAX_LIGHTS];
+uniform Material material;
 uniform int numberOfLights = 0;
-uniform float ambientStrength = 0.15;
+uniform float ambientStrength = 0.15; // Ia
 uniform vec3 cameraPosition = vec3(0.0, 0.0, 0.0);
 
 // 0 = hard edge, 1 = linear from the center, 2 = soft edge (alpha, beta)
@@ -52,7 +61,7 @@ float calculateDiffuse(vec3 lightDir, vec3 normal)
     return max(dotLN, 0.0);
 }
 
-float calculateSpecular(vec3 lightDir, vec3 normal, vec3 viewDir, float shininess, int useBlinn)
+float calculateSpecular(vec3 lightDir, vec3 normal, vec3 viewDir, float h, int useBlinn)
 {
     if (dot(lightDir, normal) < 0.0)
     {
@@ -63,12 +72,12 @@ float calculateSpecular(vec3 lightDir, vec3 normal, vec3 viewDir, float shinines
     {
         // Blinn: halfway vector between the light and the view direction
         vec3 halfwayDir = normalize(normalize(lightDir) + normalize(viewDir));
-        return pow(max(dot(normalize(normal), halfwayDir), 0.0), shininess);
+        return pow(max(dot(normalize(normal), halfwayDir), 0.0), h);
     }
 
     // Phong: reflected light vector
     vec3 reflectDir = reflect(-normalize(lightDir), normalize(normal));
-    return pow(max(dot(normalize(viewDir), reflectDir), 0.0), shininess);
+    return pow(max(dot(normalize(viewDir), reflectDir), 0.0), h);
 }
 
 float calculateSpotlight(vec3 lightDir, Light light)
@@ -120,8 +129,11 @@ vec3 calculateLight(Light light, vec3 objectColor, vec3 viewDir)
     }
 
     float diff = calculateDiffuse(lightDir, worldNormal);
-    float spec = calculateSpecular(lightDir, worldNormal, viewDir, light.shininess, light.useBlinn);
-    return att * (diff * objectColor * light.diffuse.rgb + spec * light.specular.rgb);
+    float spec = calculateSpecular(lightDir, worldNormal, viewDir, material.h, light.useBlinn);
+    // Id = rd * diffuse light * (l . n), Is = rs * specular light * (r . v)^h
+    vec3 diffuse = material.rd * diff * objectColor * light.diffuse.rgb;
+    vec3 specular = material.rs * spec * light.specular.rgb;
+    return att * (diffuse + specular);
 }
 
 void main()
@@ -129,8 +141,8 @@ void main()
     vec3 objectColor = vertexColor;
     vec3 viewDir = cameraPosition - worldPosition;
 
-    // I = Ia + sum(Id + Is) for all lights
-    vec3 color = ambientStrength * objectColor;
+    // Phong: I = ra * Ia + sum(rd * Id + rs * Is) for all lights
+    vec3 color = material.ra * ambientStrength * objectColor;
 
     for (int i = 0; i < numberOfLights; i++)
     {

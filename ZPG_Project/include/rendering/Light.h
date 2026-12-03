@@ -25,7 +25,6 @@ public:
     float quadraticAttenuation;
     float innerAngle;
     float outerAngle;
-    float shininess;
     int useBlinn;
 
     Light(int type, glm::vec4 diffuse, glm::vec4 specular);

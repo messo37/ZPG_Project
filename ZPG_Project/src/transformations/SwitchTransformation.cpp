@@ -1,5 +1,6 @@
 #include <transformations/SwitchTransformation.h>
 
+// Matrix that can be switched on and off (identity when off), used for tests
 SwitchTransformation::SwitchTransformation(glm::mat4 matrix)
 {
     this->matrix = matrix;
